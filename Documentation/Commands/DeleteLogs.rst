@@ -84,7 +84,15 @@ other paths starting with ``var/`` were relative to the public directory, see
 The resolved path must be inside the project directory or inside one of the
 paths in :php:`$GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath']`, and the
 directory must exist. Otherwise the command stops with
-``Invalid log file path`` and exit code ``1``.
+``Invalid log file path`` and exit code ``1``. A relative path that leads out
+of the public directory, e.g. ``..`` or ``fileadmin/../..``, is always
+rejected, also if ``lockRootPath`` contains the public directory or one of its
+parents. Use an absolute path for such a directory, see
+:ref:`upgrade-7-1-delete-logs-parent-paths`.
+
+The check compares path strings, as TYPO3 does. A symbolic link to a
+directory inside an allowed path is followed, even if its target is outside
+of the allowed paths.
 
 ..  _commands-delete-logs-age:
 

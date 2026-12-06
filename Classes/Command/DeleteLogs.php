@@ -41,8 +41,16 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
     use InitializeTrait;
 
     public const DEFAULT_NAME = 't3extension-tools:delete-logs';
-    public const MESSAGE_DESCRIPTION_COMMAND = 'Deletes a file according to retention policy.';
-    public const MESSAGE_HELP_COMMAND = 'Delete log file';
+    public const MESSAGE_DESCRIPTION_COMMAND = 'Deletes files in a directory that match a pattern and are older than a number of days.';
+    public const MESSAGE_HELP_COMMAND = 'Deletes the files in "directory" whose name matches the regular expression "pattern"'
+        . ' and which are older than "age" days. Subdirectories are not searched.' . PHP_EOL
+        . 'Relative directories starting with "var/" are resolved against the TYPO3 var path,'
+        . ' other relative directories against the public path.' . PHP_EOL
+        . 'If the pattern starts with ^[0-9]{4}-[0-9]{2}-[0-9]{2}, the age is taken from the date'
+        . ' at the beginning of the file name, otherwise from the modification time.' . PHP_EOL . PHP_EOL
+        . 'Example: %command.full_name% 30 var/log \'/\\.log$/\'' . PHP_EOL . PHP_EOL
+        . 'Exit codes: 0 success, 1 invalid directory or a file could not be deleted,'
+        . ' 2 invalid input (missing or invalid pattern, invalid age).';
     public const MESSAGE_SUCCESS = '%s file(s) successfully deleted';
     public const MESSAGE_STARTING = 'Start to delete log files';
     public const WARNING_MISSING_PARAMETER = 'Parameter "%s" must not be omitted';
@@ -90,11 +98,8 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
         $this->io->comment(TypeConversion::scalarToString(static::MESSAGE_STARTING));
 
         $absDirectoryPath = $this->determineAbsoluteDirectoryPath($input);
-        if (
-            !(GeneralUtility::isAllowedAbsPath($absDirectoryPath)
-                || PathUtility::isAllowedAdditionalPath($absDirectoryPath))
-            || !is_dir($absDirectoryPath)
-        ) {
+        // includes the paths in lockRootPath
+        if (!GeneralUtility::isAllowedAbsPath($absDirectoryPath) || !is_dir($absDirectoryPath)) {
             $this->io->error(sprintf(self::ERROR_INVALID_PATH, $absDirectoryPath));
             return self::FAILURE;
         }

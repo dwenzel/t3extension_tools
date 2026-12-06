@@ -35,7 +35,10 @@ use Symfony\Component\Console\Input\InputArgument;
  * with an extension ".log"
  *
  * ### files with leading date string
- * pattern "/
+ * pattern "/^[0-9]{4}-[0-9]{2}-[0-9]{2}_requests\.log/" will match any
+ * file name beginning with a date (yyyy-mm-dd) followed by "_requests.log".
+ * The command DeleteLogs then takes the age of a file from this date instead
+ * of its modification time.
  */
 class FilePatternArgument implements InputArgumentInterface
 {
@@ -45,6 +48,10 @@ class FilePatternArgument implements InputArgumentInterface
     public const HELP = 'Provide a pattern for files to delete. Pattern must not contain the path.';
     public const MODE = InputArgument::OPTIONAL;
     public const DESCRIPTION = 'pattern for log file';
+    /**
+     * @deprecated since 7.1, will be removed in 8.0. Console arguments have no
+     *             shortcut, the constant has no effect.
+     */
     public const SHORTCUT = 'p';
     public const DEFAULT = null;
 }

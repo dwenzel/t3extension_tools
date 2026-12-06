@@ -12,7 +12,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use TYPO3\CMS\Core\Console\CommandRegistry;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Utility\PathUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
@@ -299,6 +301,100 @@ class DeleteLogsCommandTest extends FunctionalTestCase
         self::assertFileExists($this->logPath . '/old.log');
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function lockRootPathDataProvider(): array
+    {
+        return [
+            '.. with public path in lockRootPath' => ['.', '..'],
+            '.. with parent of public path in lockRootPath' => ['..', '..'],
+            'var/../.. with public path in lockRootPath' => ['.', 'var/../..'],
+            'var/../.. with parent of public path in lockRootPath' => ['..', 'var/../..'],
+        ];
+    }
+
+    /**
+     * A relative directory leading out of the public path, e.g. `..`, resolves
+     * to `<public path>/..`. It must be rejected even if `lockRootPath`
+     * contains the public path or one of its parents.
+     */
+    #[Test]
+    #[DataProvider('lockRootPathDataProvider')]
+    public function parentDirectoryIsRejectedWithLockRootPath(
+        string $lockRootPathRelativeToPublicPath,
+        string $directory,
+    ): void {
+        $lockRootPath = PathUtility::getCanonicalPath(
+            Environment::getPublicPath() . '/' . $lockRootPathRelativeToPublicPath
+        );
+        $tester = $this->createCommandTester();
+
+        [$exitCode, $fileExists] = $this->runInParentOfPublicPath($lockRootPath, $directory, $tester);
+
+        self::assertSame(Command::FAILURE, $exitCode, $tester->getDisplay());
+        self::assertStringContainsString('Invalid log file path', $tester->getDisplay());
+        self::assertTrue($fileExists, 'File in the parent of the public path was deleted');
+    }
+
+    /**
+     * The documented alternative to `..`: the absolute path of the directory,
+     * listed in `lockRootPath`.
+     */
+    #[Test]
+    public function absoluteParentOfPublicPathIsAcceptedWithLockRootPath(): void
+    {
+        $parentPath = dirname(Environment::getPublicPath());
+        $tester = $this->createCommandTester();
+
+        [$exitCode, $fileExists] = $this->runInParentOfPublicPath($parentPath, $parentPath, $tester);
+
+        self::assertSame(Command::SUCCESS, $exitCode, $tester->getDisplay());
+        self::assertFalse($fileExists, 'File in the parent of the public path was not deleted');
+    }
+
+    #[Test]
+    public function directoryInLockRootPathOutsideOfProjectPathIsAccepted(): void
+    {
+        $directory = dirname(Environment::getProjectPath()) . '/delete-logs-lock-root-test';
+        self::assertFalse(str_starts_with($directory . '/', Environment::getProjectPath() . '/'));
+        $fileName = $directory . '/delete-logs-test.log';
+        $previousLockRootPath = $GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath'] ?? [];
+        $GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath'] = [$directory];
+        $this->removeDirectory($directory);
+        mkdir($directory, 0777, true);
+        file_put_contents($fileName, 'log');
+        touch($fileName, time() - 100 * 86400);
+        $tester = $this->createCommandTester();
+
+        try {
+            $exitCode = $tester->execute([
+                AgeArgument::NAME => '30',
+                DirectoryArgument::NAME => $directory,
+                FilePatternArgument::NAME => '/^delete-logs-test\.log$/',
+            ]);
+            $fileExists = file_exists($fileName);
+        } finally {
+            $GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath'] = $previousLockRootPath;
+            $this->removeDirectory($directory);
+        }
+
+        self::assertSame(Command::SUCCESS, $exitCode, $tester->getDisplay());
+        self::assertFalse($fileExists, 'File in the lockRootPath directory was not deleted');
+    }
+
+    /**
+     * The scheduler of TYPO3 14 lists the description of the `console.command` tag.
+     */
+    #[Test]
+    public function commandIsRegisteredAsSchedulableWithDescription(): void
+    {
+        $configuration = $this->get(CommandRegistry::class)->filter('t3extension-tools')[DeleteLogs::DEFAULT_NAME] ?? [];
+
+        self::assertTrue($configuration['schedulable'] ?? false);
+        self::assertSame(DeleteLogs::MESSAGE_DESCRIPTION_COMMAND, $configuration['description'] ?? null);
+    }
+
     #[Test]
     public function commandNameMatchesRegisteredName(): void
     {
@@ -308,6 +404,37 @@ class DeleteLogsCommandTest extends FunctionalTestCase
     protected function createCommandTester(): CommandTester
     {
         return new CommandTester(new DeleteLogs(DeleteLogs::DEFAULT_NAME));
+    }
+
+    /**
+     * Runs the command with the given lockRootPath and directory against an old
+     * file with a unique name in the parent of the public path, which may be
+     * shared by parallel test runs.
+     *
+     * @return array{int, bool} exit code, whether the file still exists
+     */
+    protected function runInParentOfPublicPath(string $lockRootPath, string $directory, CommandTester $tester): array
+    {
+        $baseName = 'delete-logs-test-' . bin2hex(random_bytes(8)) . '.log';
+        $fileName = dirname(Environment::getPublicPath()) . '/' . $baseName;
+        $previousLockRootPath = $GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath'] ?? [];
+        $GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath'] = [$lockRootPath];
+        file_put_contents($fileName, 'log');
+        touch($fileName, time() - 100 * 86400);
+
+        try {
+            $exitCode = $tester->execute([
+                AgeArgument::NAME => '30',
+                DirectoryArgument::NAME => $directory,
+                FilePatternArgument::NAME => '/^' . preg_quote($baseName, '/') . '$/',
+            ]);
+            $fileExists = file_exists($fileName);
+        } finally {
+            $GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath'] = $previousLockRootPath;
+            @unlink($fileName);
+        }
+
+        return [$exitCode, $fileExists];
     }
 
     protected function createLogFile(string $fileName, int $ageInDays): void

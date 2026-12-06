@@ -56,4 +56,15 @@ class DeleteLogsDefinitionTest extends TestCase
         self::assertSame(DeleteLogs::MESSAGE_DESCRIPTION_COMMAND, $command->getDescription());
         self::assertSame(DeleteLogs::MESSAGE_HELP_COMMAND, $command->getHelp());
     }
+
+    #[Test]
+    public function helpDescribesArgumentsAndExitCodes(): void
+    {
+        $help = (new DeleteLogs())->getHelp();
+
+        foreach ([AgeArgument::NAME, DirectoryArgument::NAME, FilePatternArgument::NAME] as $name) {
+            self::assertStringContainsString('"' . $name . '"', $help);
+        }
+        self::assertStringContainsString('Exit codes', $help);
+    }
 }

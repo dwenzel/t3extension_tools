@@ -19,6 +19,7 @@ services:
     tags:
       - name: 'console.command'
         command: 't3extension-tools:delete-logs'
+        description: !php/const DWenzel\T3extensionTools\Command\DeleteLogs::MESSAGE_DESCRIPTION_COMMAND
         schedulable: true
 
   DWenzel\T3extensionTools\Service\PluginConfigurationService:

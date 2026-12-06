@@ -31,6 +31,10 @@ class AgeArgument implements InputArgumentInterface
     public const HELP = 'Provide an age in days for log files to delete.';
     public const MODE = InputArgument::OPTIONAL;
     public const DESCRIPTION = 'min age for files to delete';
+    /**
+     * @deprecated since 7.1, will be removed in 8.0. Console arguments have no
+     *             shortcut, the constant has no effect.
+     */
     public const SHORTCUT = 'a';
     public const DEFAULT = 90;
 }
