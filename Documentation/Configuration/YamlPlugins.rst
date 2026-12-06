@@ -27,7 +27,8 @@ of your extension.
 *   Each file describes exactly one plugin.
 
 Every file that passes validation is processed in two steps by the
-``YamlPluginRegistrationService``:
+``YamlPluginRegistrationService``. Both steps are triggered by this
+extension; your extension needs no PHP code for them.
 
 #.  **Configuration** (:file:`ext_localconf.php`): the plugin is passed to
     ``ExtensionUtility::configurePlugin()`` with ``extensionName``, ``name``,
@@ -255,9 +256,10 @@ tab with the field ``pi_flexform`` is added to the content element.
 *   TYPO3 14: ``ExtensionUtility::registerPlugin()`` does both. TYPO3 adds the
     tab "Plugin" after the header fields.
 *   TYPO3 13.4: the extension adds the tab "Configuration" after the
-    ``subheader`` field and registers the data structure for the ``CType``
-    of the plugin. This works for content element plugins only, not for
-    plugins with type ``list_type``.
+    palette that contains the ``subheader`` field (the header fields) and
+    registers the data structure for the ``CType`` of the plugin. This
+    works for content element plugins only, not for plugins with type
+    ``list_type``.
 
 ..  _configuration-yaml-plugins-validation:
 
@@ -286,7 +288,8 @@ message. The logger channel is
 
     *   - ``The "plugin" section must be a map``
         - 1763200001
-        - ``plugin`` is a scalar or a list
+        - ``plugin`` is a scalar. A list fails with code 1763200002,
+          because the required keys are missing.
 
     *   - ``"plugin.extensionName" must be a non-empty string``
         - 1763200002
@@ -325,6 +328,9 @@ message. The logger channel is
 The parser does not check:
 
 *   whether a controller class exists or the actions are strings,
+*   whether ``controllerActions``, ``nonCacheableControllerActions`` and
+    ``registration`` are maps rather than lists (the entries of a list in
+    ``registration`` are ignored, a list of actions is passed to TYPO3),
 *   whether ``type`` is a supported value (see
     :ref:`configuration-yaml-plugins-type`),
 *   whether a plugin name is used twice.
