@@ -191,7 +191,7 @@ class PluginConfigurationParser
         }
         foreach (['controllerActions', 'nonCacheableControllerActions'] as $key) {
             if (isset($config['plugin'][$key]) && !is_array($config['plugin'][$key])) {
-                throw new \RuntimeException(sprintf('"plugin.%s" must be a map of controller => actions', $key), 1763200004);
+                throw new \RuntimeException(sprintf('"plugin.%s" must be a map of controller class => actions', $key), 1763200004);
             }
         }
         if (isset($config['registration']) && !is_array($config['registration'])) {

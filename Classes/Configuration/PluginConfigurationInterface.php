@@ -42,20 +42,23 @@ interface PluginConfigurationInterface
      * Get an array of controller action combinations in the
      * form:
      * [
-     *   <ControllerName> => '<actionName>,<otherActionName>'
+     *   MyController::class => '<actionName>,<otherActionName>'
      * ]
-     * (omit the 'Action' part from the method name)
+     * Keys are fully qualified controller class names.
+     * Omit the 'Action' part from the action method names.
      *
      * @return array<string, string>
      */
     public function getControllerActions(): array;
 
     /**
-     * Get the Controller/Actions which shall not be cached
+     * Get the controller actions which shall not be cached
+     * in the form:
      * [
-     *  <ControllerName> => <actionName>
+     *   MyController::class => '<actionName>,<otherActionName>'
      * ]
-     * Omit the 'Action' part form action methods
+     * Keys are fully qualified controller class names.
+     * Omit the 'Action' part from the action method names.
      *
      * @return array<string, string>
      */
