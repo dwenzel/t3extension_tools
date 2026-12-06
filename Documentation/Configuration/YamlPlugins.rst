@@ -374,9 +374,8 @@ The parser does not check:
     list are ignored),
 *   whether a plugin name is used twice.
 
-Such errors surface in TYPO3 itself, either as an exception while
-:file:`ext_localconf.php` is loaded (not caught, TYPO3 cannot boot until the
-file is fixed) or when the plugin is rendered.
+These errors do not stop TYPO3 from booting. They surface later in TYPO3
+itself, for example when the plugin is rendered.
 
 ..  _configuration-yaml-plugins-benefits:
 
