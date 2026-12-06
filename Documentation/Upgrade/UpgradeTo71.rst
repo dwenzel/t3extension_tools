@@ -14,7 +14,8 @@ command ``t3extension-tools:delete-logs``: how it resolves relative ``var/``
 directories, see :ref:`upgrade-7-1-delete-logs-var-paths`, and which
 directories it accepts, see :ref:`upgrade-7-1-delete-logs-parent-paths`.
 Plugin classes with an empty or unsupported plugin type no longer stop TYPO3
-from booting.
+from booting. The FlexForm of a ``list_type`` plugin is ignored with a
+warning, see :ref:`upgrade-7-1-list-type-flexform`.
 
 ..  _upgrade-7-1-plugin-type:
 
@@ -39,6 +40,26 @@ plugin type of each plugin class (see
 
 Plugin classes with a valid type are configured and registered as before.
 Check the TYPO3 log for the errors after the update.
+
+..  _upgrade-7-1-list-type-flexform:
+
+FlexForm of ``list_type`` plugins
+=================================
+
+In TYPO3 13.4 the FlexForm of a plugin was registered for the record type
+of its ``CType``. TYPO3 did not show the FlexForm of a ``list_type`` plugin,
+which uses the record type ``list``.
+
+The FlexForm of such a plugin is now ignored, and a warning naming the
+plugin class or the YAML file is logged (see
+:ref:`configuration-php-plugins-flexform` and
+:ref:`configuration-yaml-plugins-flexform`). The plugin is configured and
+registered as before, existing content elements keep working.
+
+FlexForms need content element (``CType``) plugins. To use the FlexForm,
+change the plugin to ``CType`` and migrate its content elements with an
+upgrade wizard based on ``AbstractListTypeToCTypeUpdate`` of TYPO3. TYPO3 14
+rejects ``list_type`` plugins in any case.
 
 ..  _upgrade-7-1-upgrade-wizard-traits:
 

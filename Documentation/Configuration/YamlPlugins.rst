@@ -198,8 +198,8 @@ processed.
         - Content element
     *   - ``list_type``
         - Plugin of the content element ``list`` (``list_type`` field);
-          TYPO3 logs a deprecation. FlexForms of such plugins are not added (see
-          :ref:`configuration-yaml-plugins-flexform`).
+          TYPO3 logs a deprecation. A FlexForm is ignored and a warning is
+          logged (see :ref:`configuration-yaml-plugins-flexform`).
         - Rejected, the file is skipped
     *   - Any other value
         - Rejected, the file is skipped
@@ -270,9 +270,28 @@ tab with the field ``pi_flexform`` is added to the content element.
     tab "Plugin" after the header fields.
 *   TYPO3 13.4: the extension adds the tab "Configuration" after the
     palette that contains the ``subheader`` field (the header fields) and
-    registers the data structure for the ``CType`` of the plugin. This
-    works for content element plugins only, not for plugins with type
-    ``list_type``.
+    registers the data structure for the ``CType`` of the plugin.
+
+FlexForms need content element (``CType``) plugins. A ``list_type`` plugin
+uses the record type ``list``, so TYPO3 13.4 would not show its FlexForm,
+and there is no registration path for it. For a file with
+``type: 'list_type'`` and a non-empty ``flexForm``, the FlexForm is ignored.
+The plugin is configured and registered as before and keeps working. A
+warning with level ``warning`` naming the file is logged (logger channel
+``DWenzel\T3extensionTools\Service\YamlPluginRegistrationService``):
+
+..  code-block:: text
+
+    FlexForm of plugin file /var/www/html/vendor/my-vendor/my-extension/Configuration/Plugins/EventList.yaml
+    is ignored. FlexForms need content element (CType) plugins, the plugin
+    type is "list_type".
+
+To keep the FlexForm, change the plugin to a content element plugin
+(``CType``, or no type) and migrate the existing content elements from
+``CType`` ``list`` and ``list_type`` to the new ``CType``. TYPO3 provides
+the base class ``TYPO3\CMS\Install\Updates\AbstractListTypeToCTypeUpdate``
+for such an upgrade wizard (TYPO3 13.4; in TYPO3 14 it is
+``TYPO3\CMS\Core\Upgrades\AbstractListTypeToCTypeUpdate``).
 
 ..  _configuration-yaml-plugins-validation:
 
