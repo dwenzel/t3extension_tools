@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Update;
 
+use DWenzel\T3extensionTools\Traits\Upgrade\DatabaseConnectionAwareTrait as UpgradeDatabaseConnectionAwareTrait;
 use TYPO3\CMS\Core\Database\Connection;
-use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /***************************************************************
  *  Copyright notice
@@ -24,15 +23,38 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * GNU General Public License for more details.
  * This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
+/**
+ * Provides the database connection for a table.
+ *
+ * getDatabaseConnection() triggers E_USER_DEPRECATED on the first call per
+ * using class only, as it is often called in loops. It then calls the method
+ * of the replacement trait.
+ *
+ * @deprecated since 7.1, will be removed in 8.0. Use
+ * \DWenzel\T3extensionTools\Traits\Upgrade\DatabaseConnectionAwareTrait
+ * instead. It has the same method and behaviour.
+ */
 trait DatabaseConnectionAwareTrait
 {
+    use UpgradeDatabaseConnectionAwareTrait {
+        getDatabaseConnection as private getDatabaseConnectionWithoutDeprecation;
+    }
+
     /**
-     * @param $table
-     * @return Connection
+     * @param mixed $table Table name, defaults to the constant TABLE
      */
-    protected function getDatabaseConnection($table = self::TABLE): Connection
+    protected function getDatabaseConnection(mixed $table = self::TABLE): Connection
     {
-        return GeneralUtility::makeInstance(ConnectionPool::class)
-            ->getConnectionForTable($table);
+        static $deprecationTriggered = false;
+        if (!$deprecationTriggered) {
+            $deprecationTriggered = true;
+            trigger_error(
+                DatabaseConnectionAwareTrait::class . ' (used by ' . static::class . ')'
+                . ' is deprecated since t3extension_tools 7.1 and will be removed in 8.0.'
+                . ' Use ' . UpgradeDatabaseConnectionAwareTrait::class . ' instead.',
+                E_USER_DEPRECATED
+            );
+        }
+        return $this->getDatabaseConnectionWithoutDeprecation($table);
     }
 }

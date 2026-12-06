@@ -5,7 +5,9 @@ Upgrade from 7.0 to 7.1
 =======================
 
 Version 7.1 contains no breaking changes. It deprecates one of the two trait
-sets for upgrade wizards.
+sets for upgrade wizards and moves the remaining traits from
+``DWenzel\T3extensionTools\Update\`` to
+``DWenzel\T3extensionTools\Traits\Upgrade\``.
 
 ..  _upgrade-7-1-upgrade-wizard-traits:
 
@@ -101,11 +103,51 @@ The attribute and interfaces in ``TYPO3\CMS\Install\`` work in TYPO3 13 and
 
 ..  _upgrade-7-1-other-update-traits:
 
-``MarkingDoneTrait`` and ``DatabaseConnectionAwareTrait``
----------------------------------------------------------
+Moved: ``MarkingDoneTrait`` and ``DatabaseConnectionAwareTrait``
+----------------------------------------------------------------
 
-These traits in ``DWenzel\T3extensionTools\Update\`` are not deprecated and
-unchanged.
+These traits have moved from ``DWenzel\T3extensionTools\Update\`` to
+``DWenzel\T3extensionTools\Traits\Upgrade\``, next to the other upgrade
+wizard traits. Their methods and behaviour are unchanged.
+
+The old names are deprecated and will be removed in 8.0. They keep working in
+7.x and use the new traits. They trigger ``E_USER_DEPRECATED``, so TYPO3
+writes an entry to the deprecation log, if that log is enabled:
+
+*   ``markWizardAsDone()`` of the old ``MarkingDoneTrait`` on each call.
+*   ``getDatabaseConnection()`` of the old ``DatabaseConnectionAwareTrait`` on
+    the first call per using class only, as it is often called in loops.
+
+..  list-table::
+    :header-rows: 1
+
+    *   - Deprecated
+        - Replacement
+
+    *   - ``DWenzel\T3extensionTools\Update\MarkingDoneTrait``
+        - ``DWenzel\T3extensionTools\Traits\Upgrade\MarkingDoneTrait``
+
+    *   - ``DWenzel\T3extensionTools\Update\DatabaseConnectionAwareTrait``
+        - ``DWenzel\T3extensionTools\Traits\Upgrade\DatabaseConnectionAwareTrait``
+
+To migrate, change the ``use`` statement of the trait:
+
+..  code-block:: php
+
+    <?php
+    // Before
+    use DWenzel\T3extensionTools\Update\DatabaseConnectionAwareTrait;
+    use DWenzel\T3extensionTools\Update\MarkingDoneTrait;
+
+    // After
+    use DWenzel\T3extensionTools\Traits\Upgrade\DatabaseConnectionAwareTrait;
+    use DWenzel\T3extensionTools\Traits\Upgrade\MarkingDoneTrait;
+
+Do not use an old and a new trait of the same name in one class: both define
+the same method, and PHP reports a collision.
+
+``DatabaseConnectionAwareTrait`` converts a scalar value of the constant
+``TABLE`` (e.g. an ``int``) to string, as the other traits do.
 
 ``MarkingDoneTrait`` writes to the registry namespace ``installUpdate``, as
 TYPO3 does. TYPO3 marks a wizard as done itself after ``executeUpdate()``

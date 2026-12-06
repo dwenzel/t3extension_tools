@@ -10,10 +10,14 @@ use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntConstantDescribabl
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntConstantOption;
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntConstantUpgradeWizard;
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntPropertyPlugin;
+use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntTableConnectionUser;
 use DWenzel\T3extensionTools\Traits\Upgrade\UpgradeWizardTrait;
 use DWenzel\T3extensionTools\Update\DescribableTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use TYPO3\CMS\Core\Database\Connection;
+use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * The traits declare strict types. Constants and properties of consuming
@@ -78,6 +82,24 @@ class NonStrictConsumerTest extends TestCase
         self::assertSame('1', $wizard->getTitle());
         self::assertSame('2', $wizard->getIdentifier());
         self::assertSame('3', $wizard->getDescription());
+    }
+
+    #[Test]
+    public function databaseTableIsConverted(): void
+    {
+        $connection = self::createStub(Connection::class);
+        $connectionPool = $this->createMock(ConnectionPool::class);
+        $connectionPool->expects($this->once())
+            ->method('getConnectionForTable')
+            ->with('1')
+            ->willReturn($connection);
+        GeneralUtility::addInstance(ConnectionPool::class, $connectionPool);
+
+        try {
+            self::assertSame($connection, (new IntTableConnectionUser())->connection());
+        } finally {
+            GeneralUtility::purgeInstances();
+        }
     }
 
     #[Test]
