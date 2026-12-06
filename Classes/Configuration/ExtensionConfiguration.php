@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DWenzel\T3extensionTools\Configuration;
 
 use TYPO3\CMS\Core\Imaging\IconProvider\BitmapIconProvider;

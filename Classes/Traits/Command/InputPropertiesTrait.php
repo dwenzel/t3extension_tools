@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DWenzel\T3extensionTools\Traits\Command;
 
 /***************************************************************
@@ -20,9 +22,15 @@ namespace DWenzel\T3extensionTools\Traits\Command;
  ***************************************************************/
 trait InputPropertiesTrait
 {
+    /**
+     * Returns the constant DEFAULT. Scalar values are converted to string
+     * (e.g. 90 to '90'), as they were before strict types were declared.
+     */
     public static function defaultValue(): ?string
     {
-        return static::DEFAULT;
+        $default = static::DEFAULT;
+
+        return is_scalar($default) ? (string)$default : $default;
     }
 
     public static function name(): string

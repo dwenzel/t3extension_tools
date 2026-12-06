@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DWenzel\T3extensionTools\Traits\Command\Option;
 
 use DWenzel\T3extensionTools\Traits\Command\InputPropertiesTrait;

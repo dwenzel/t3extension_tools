@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DWenzel\T3extensionTools\Service;
 
 use DWenzel\T3extensionTools\Configuration\PluginConfigurationInterface;
@@ -44,7 +46,10 @@ class PluginConfigurationParser
             throw new \RuntimeException(sprintf('Plugin configuration file not found: %s', $filePath), 8656676970);
         }
 
-        $content = file_get_contents($filePath);
+        $content = @file_get_contents($filePath);
+        if ($content === false) {
+            throw new \RuntimeException(sprintf('Plugin configuration file not readable: %s', $filePath), 1765032002);
+        }
         return $this->parseYaml($content);
     }
 
@@ -90,11 +95,11 @@ class PluginConfigurationParser
 
                 // Registration config (optional)
                 if (isset($config['registration'])) {
-                    $this->pluginTitle = $config['registration']['title'] ?? '';
-                    $this->pluginDescription = $config['registration']['description'] ?? '';
-                    $this->pluginIcon = $config['registration']['icon'] ?? '';
-                    $this->pluginGroup = $config['registration']['group'] ?? '';
-                    $this->flexForm = $config['registration']['flexForm'] ?? '';
+                    $this->pluginTitle = (string)($config['registration']['title'] ?? '');
+                    $this->pluginDescription = (string)($config['registration']['description'] ?? '');
+                    $this->pluginIcon = (string)($config['registration']['icon'] ?? '');
+                    $this->pluginGroup = (string)($config['registration']['group'] ?? '');
+                    $this->flexForm = (string)($config['registration']['flexForm'] ?? '');
                 }
             }
 
@@ -191,6 +196,12 @@ class PluginConfigurationParser
         }
         if (isset($config['registration']) && !is_array($config['registration'])) {
             throw new \RuntimeException('The "registration" section must be a map', 1763200005);
+        }
+        foreach (['title', 'description', 'icon', 'group', 'flexForm'] as $key) {
+            // scalar values (e.g. a year as title) are converted to string
+            if (isset($config['registration'][$key]) && !is_scalar($config['registration'][$key])) {
+                throw new \RuntimeException(sprintf('"registration.%s" must be a string', $key), 1765032001);
+            }
         }
     }
 }
