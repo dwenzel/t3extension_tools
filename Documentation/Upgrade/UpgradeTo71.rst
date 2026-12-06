@@ -253,10 +253,15 @@ absolute path instead.
 
 A directory starting with ``var/`` must stay inside the var path. Its
 ``.`` and ``..`` segments are resolved against the var path, so
-``var/log/../cache`` and ``var/../var/log`` are accepted. A directory that
-leads out of the var path, e.g. ``var/..`` or ``var/../fileadmin``, is
-rejected with ``Invalid log file path`` and exit code ``1``, and no file is
-deleted. Use the absolute path for such a directory.
+``var/log/../cache`` is accepted. A directory that leads out of the var path,
+e.g. ``var/..`` or ``var/../fileadmin``, is rejected with
+``Invalid log file path`` and exit code ``1``, and no file is deleted. Use the
+absolute path for such a directory.
+
+The protected method ``DeleteLogs::determineAbsoluteDirectoryPath()`` now
+returns ``?string`` instead of ``string``; ``null`` stands for such a rejected
+directory. Subclasses that call ``parent::determineAbsoluteDirectoryPath()``
+must handle ``null``.
 
 ..  _upgrade-7-1-delete-logs-parent-paths:
 

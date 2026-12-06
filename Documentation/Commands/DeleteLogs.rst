@@ -74,8 +74,8 @@ The ``directory`` argument is resolved as follows:
 A trailing slash makes no difference: ``var/log/`` is the same as ``var/log``.
 
 A path that starts with ``var/`` must stay inside the ``var`` path: ``.`` and
-``..`` are resolved against it, so ``var/../var/log`` is the same as
-``var/log``. A path that leads out of it, e.g. ``var/..`` or
+``..`` are resolved against it, so ``var/log/../cache`` is the same as
+``var/cache``. A path that leads out of it, e.g. ``var/..`` or
 ``var/../fileadmin``, is rejected with ``Invalid log file path`` and exit code
 ``1``.
 
