@@ -56,6 +56,11 @@ plugin class or the YAML file is logged (see
 :ref:`configuration-yaml-plugins-flexform`). The plugin is configured and
 registered as before, existing content elements keep working.
 
+For subclass authors: the protected method
+``YamlPluginRegistrationService::findAndParsePluginConfigurations()`` now
+returns the configurations keyed by file path. A subclass that returns a list
+keeps working; the warning then names the plugin class instead of the file.
+
 FlexForms need content element (``CType``) plugins. To use the FlexForm,
 change the plugin to ``CType`` and migrate its content elements with an
 upgrade wizard based on ``AbstractListTypeToCTypeUpdate`` of TYPO3. TYPO3 14

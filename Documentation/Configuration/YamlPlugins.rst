@@ -277,12 +277,13 @@ uses the record type ``list``, so TYPO3 13.4 would not show its FlexForm,
 and there is no registration path for it. For a file with
 ``type: 'list_type'`` and a non-empty ``flexForm``, the FlexForm is ignored.
 The plugin is configured and registered as before and keeps working. A
-warning with level ``warning`` naming the file is logged (logger channel
-``DWenzel\T3extensionTools\Service\YamlPluginRegistrationService``):
+warning naming the file is logged (logger channel
+``DWenzel\T3extensionTools\Service\YamlPluginRegistrationService``, the
+full path in the context key ``path``):
 
 ..  code-block:: text
 
-    FlexForm of plugin file /var/www/html/vendor/my-vendor/my-extension/Configuration/Plugins/EventList.yaml
+    FlexForm of plugin file /path/to/my_ext/Configuration/Plugins/List.yaml
     is ignored. FlexForms need content element (CType) plugins, the plugin
     type is "list_type".
 
