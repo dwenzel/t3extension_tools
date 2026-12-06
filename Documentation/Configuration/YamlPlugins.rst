@@ -4,14 +4,12 @@
 Plugin Configuration with YAML
 ==============================
 
-This document describes how to configure and register TYPO3 plugins using YAML
-files instead of PHP classes.
+This page describes how to configure and register Extbase plugins with YAML
+files instead of PHP classes. It lists every key the parser
+(``DWenzel\T3extensionTools\Service\PluginConfigurationParser``) reads.
 
-..  note::
-    Any parsing errors or issues with YAML configuration files will be logged
-    using TYPO3's standard logging system.
-
-    For the traditional class-based approach, see
+..  seealso::
+    For the class-based approach, see
     :ref:`Class-Based Plugin Configuration <configuration-php-plugins>`.
 
 ..  _configuration-yaml-plugins-overview:
@@ -19,99 +17,95 @@ files instead of PHP classes.
 Overview
 ========
 
-Plugin configuration files should be placed in your extension's
-:file:`Configuration/Plugins` directory. The
-``YamlPluginRegistrationService`` will automatically discover these files and
-use them to configure and register your plugins.
+Place one YAML file per plugin in the :file:`Configuration/Plugins` directory
+of your extension.
 
-..  _configuration-yaml-plugins-file-structure:
+*   All active packages are scanned.
+*   Subdirectories of :file:`Configuration/Plugins` are included.
+*   Only files ending in :file:`.yaml` are read. Files ending in :file:`.yml`
+    are ignored.
+*   Each file describes exactly one plugin.
 
-File Structure
-==============
+Every file that passes validation is processed in two steps by the
+``YamlPluginRegistrationService``:
 
-Each plugin configuration file should be named descriptively (e.g.,
-:file:`EventList.yaml`) and follow this format:
+#.  **Configuration** (:file:`ext_localconf.php`): the plugin is passed to
+    ``ExtensionUtility::configurePlugin()`` with ``extensionName``, ``name``,
+    ``controllerActions``, ``nonCacheableControllerActions`` and ``type``.
+#.  **Registration** (:file:`Configuration/TCA/Overrides/tt_content.php`): the
+    plugin is passed to ``ExtensionUtility::registerPlugin()``, which adds it
+    as a content element to the backend. This happens for every plugin, also
+    when the file has no ``registration`` section. In that case the defaults
+    listed in :ref:`configuration-yaml-plugins-section-registration` apply.
+
+The plugin signature, which is also the ``CType`` value of the content
+element, is built by TYPO3 from the extension name and the plugin name: the
+extension name in UpperCamelCase (``my_extension`` becomes ``MyExtension``),
+lowercased, an underscore, and the plugin name lowercased. The example below
+results in ``myextension_eventlist``.
+
+Registration is part of the TCA, which TYPO3 caches. Flush the caches after
+adding or changing a plugin file.
+
+..  _configuration-yaml-plugins-example:
+
+Example
+=======
 
 ..  code-block:: yaml
     :caption: EXT:my_extension/Configuration/Plugins/EventList.yaml
 
-    # Basic plugin configuration (required)
     plugin:
-      # Extension key (required)
       extensionName: 'MyExtension'
-
-      # Plugin name (required) - used as identifier
       name: 'EventList'
-
-      # Plugin type (optional, defaults to content element)
-      # Possible values:
-      # - 'CType'
-      #  (TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT)
-      # - 'list_type'
-      #  (TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_PLUGIN)
-      type: 'CType'
-
-      # Controller actions (required)
-      # Format: fully qualified controller class name => comma-separated list of
-      # actions without 'Action' suffix
       controllerActions:
-        MyVendor\MyExtensionName\Controller\EventController: 'list,show,search'
-        Category: 'list'
-
-      # Non-cacheable controller actions (optional)
-      # Format: same as controllerActions
+        MyVendor\MyExtension\Controller\EventController: 'list,show,search'
+        MyVendor\MyExtension\Controller\CategoryController:
+          - 'list'
       nonCacheableControllerActions:
-          MyVendor\MyExtensionName\Controller\EventController: 'search'
+        MyVendor\MyExtension\Controller\EventController: 'search'
 
-    # Plugin registration
-    # (optional, only needed if the plugin should appear in the backend)
     registration:
-      # Plugin title shown in the backend (required for registration)
       title: 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:plugin.event_list.title'
-
-      # Plugin description shown in the backend (optional)
       description: 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:plugin.event_list.description'
-
-      # Plugin icon, referring to an icon identifier (required for registration)
       icon: 'ext-myextension-event-list'
-
-      # Plugin group in the New Content Element Wizard (optional)
-      # If omitted, the plugin will appear in the "plugins" tab
-      group: 'MyExtension'
-
-      # Path to a FlexForm configuration file (optional)
-      # If provided, this FlexForm will be used for the plugin configuration
+      group: 'myextension'
       flexForm: 'FILE:EXT:my_extension/Configuration/FlexForms/EventList.xml'
 
-    # Additional configuration (optional)
-    advanced:
-      # Custom wizard items (optional)
-      # Allows defining custom wizard items for the plugin
-      wizardItems:
-        - id: 'myextension-event-list'
-          title: 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:wizard.event_list.title'
-          description: 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:wizard.event_list.description'
-          iconIdentifier: 'ext-myextension-event-list'
-          tt_content_defValues:
-            CType: 'list_type'
-            list_type: 'myextension_eventlist'
+A commented version of this file is shipped in
+:file:`Resources/Private/Examples/Plugin/EventList.yaml`.
+
+The minimal valid file contains only the two required keys:
+
+..  code-block:: yaml
+    :caption: EXT:my_extension/Configuration/Plugins/Minimal.yaml
+
+    plugin:
+      extensionName: 'MyExtension'
+      name: 'Minimal'
+
+A plugin without controller actions is registered, but cannot render
+anything. In practice, ``controllerActions`` is always needed.
 
 ..  _configuration-yaml-plugins-sections:
 
-Configuration Sections
-======================
+Reference
+=========
+
+A file has two top-level sections, ``plugin`` (required) and ``registration``
+(optional). Other top-level keys and unknown keys inside the sections are
+ignored without a message.
 
 ..  _configuration-yaml-plugins-section-plugin:
 
 plugin (required)
 -----------------
 
-The ``plugin`` section contains the basic configuration for your plugin:
-
 ..  list-table::
     :header-rows: 1
+    :widths: 25 15 10 50
 
-    *   - Field
+    *   - Key
         - Type
         - Required
         - Description
@@ -119,108 +113,231 @@ The ``plugin`` section contains the basic configuration for your plugin:
     *   - ``extensionName``
         - string
         - Yes
-        - The extension name (usually your extension key in CamelCase)
+        - Extension name in UpperCamelCase (``MyExtension``) or extension key
+          (``my_extension``). Must not be empty.
 
     *   - ``name``
         - string
         - Yes
-        - The plugin name (used as identifier)
+        - Plugin name in UpperCamelCase, unique within the extension. Must
+          not be empty.
 
     *   - ``type``
         - string
         - No
-        - Plugin type, either ``'CType'`` (content element) or
-          ``'list_type'`` (plugin)
+        - Plugin type. Default: ``CType`` (content element). See
+          :ref:`configuration-yaml-plugins-type`.
 
     *   - ``controllerActions``
-        - object
-        - Yes
-        - Map of controller names to comma-separated action lists
+        - map
+        - No (default: empty)
+        - Fully qualified controller class name => actions. See
+          :ref:`configuration-yaml-plugins-actions`.
 
     *   - ``nonCacheableControllerActions``
-        - object
-        - No
-        - Map of controller names to comma-separated non-cacheable action
-          lists
+        - map
+        - No (default: empty)
+        - Same format as ``controllerActions``. Lists the actions that are
+          not cached. The actions must also be listed in
+          ``controllerActions``.
+
+..  _configuration-yaml-plugins-actions:
+
+Controller actions
+~~~~~~~~~~~~~~~~~~
+
+The keys of ``controllerActions`` and ``nonCacheableControllerActions`` are
+fully qualified controller class names, for example
+``MyVendor\MyExtension\Controller\EventController``. Short names such as
+``Event`` are not resolved.
+
+The value lists action names without the ``Action`` suffix, in one of two
+forms:
+
+*   a comma-separated string: ``'list,show'``
+*   a list of strings: ``['list', 'show']``
+
+Both forms can be mixed within one map. The parser passes the values to
+TYPO3 unchanged; TYPO3 splits strings at commas and trims the parts.
+
+The first action of the first controller in ``controllerActions`` is the
+default action of the plugin.
+
+..  _configuration-yaml-plugins-type:
+
+Plugin type
+~~~~~~~~~~~
+
+The parser accepts any string as ``type`` and passes it to
+``ExtensionUtility::configurePlugin()`` without checking it. What TYPO3 does
+with the value depends on the version:
+
+..  list-table::
+    :header-rows: 1
+    :widths: 20 40 40
+
+    *   - Value
+        - TYPO3 13.4
+        - TYPO3 14
+    *   - ``CType`` or no value
+        - Content element
+        - Content element
+    *   - ``list_type``
+        - Plugin of the content element ``list`` (``list_type`` field);
+          TYPO3 logs a deprecation. FlexForms of such plugins are not added (see
+          :ref:`configuration-yaml-plugins-flexform`).
+        - ``InvalidArgumentException`` (1730801526)
+    *   - Any other value
+        - ``InvalidArgumentException`` (1289858856)
+        - ``InvalidArgumentException`` (1730801526)
+
+The exceptions are thrown by TYPO3 while :file:`ext_localconf.php` is loaded.
+They are not caught, so TYPO3 cannot boot until the file is fixed.
+
+Omit ``type`` or set it to ``CType``. ``list_type`` plugins are deprecated
+in TYPO3 13 and removed in TYPO3 14.
 
 ..  _configuration-yaml-plugins-section-registration:
 
 registration (optional)
 -----------------------
 
-The ``registration`` section is used to register the plugin in the TYPO3
-backend:
+The ``registration`` section controls how the plugin appears in the backend.
+All keys are optional. Scalar values (numbers, booleans) are converted to
+strings; ``~`` (null) is treated like a missing key.
 
 ..  list-table::
     :header-rows: 1
+    :widths: 20 10 25 45
 
-    *   - Field
+    *   - Key
         - Type
-        - Required
+        - Default
         - Description
 
     *   - ``title``
         - string
-        - Yes
-        - The title shown in the backend (can be a language reference)
+        - plugin ``name``
+        - Title in the backend. Can be an ``LLL:`` label reference.
 
     *   - ``description``
         - string
-        - No
-        - The description shown in the backend (can be a language reference)
+        - empty
+        - Description in the new content element wizard. Can be an ``LLL:``
+          label reference.
 
     *   - ``icon``
         - string
-        - Yes
-        - Icon identifier for the plugin
+        - ``content-plugin``
+        - Icon identifier.
 
     *   - ``group``
         - string
-        - No
-        - Plugin group in the content element wizard
+        - ``plugins``
+        - Group in the new content element wizard and in the content type
+          selector.
 
     *   - ``flexForm``
         - string
-        - No
-        - Path to a FlexForm configuration file
+        - empty (no FlexForm)
+        - FlexForm data structure: a file reference
+          (``FILE:EXT:my_extension/Configuration/FlexForms/EventList.xml``)
+          or the XML itself.
 
-..  _configuration-yaml-plugins-section-advanced:
+..  _configuration-yaml-plugins-flexform:
 
-advanced (optional)
--------------------
+FlexForm
+~~~~~~~~
 
-The ``advanced`` section contains additional configuration options:
+If ``flexForm`` is set, the data structure is assigned to the plugin and a
+tab with the field ``pi_flexform`` is added to the content element.
+
+*   TYPO3 14: ``ExtensionUtility::registerPlugin()`` does both. TYPO3 adds the
+    tab "Plugin" after the header fields.
+*   TYPO3 13.4: the extension adds the tab "Configuration" after the
+    ``subheader`` field and registers the data structure for the ``CType``
+    of the plugin. This works for content element plugins only, not for
+    plugins with type ``list_type``.
+
+..  _configuration-yaml-plugins-validation:
+
+Validation and errors
+=====================
+
+The parser checks the structure of a file before any value is used. A file
+that fails is skipped; the other files are processed. The error is logged
+with level ``error`` and the message ``Error parsing plugin configuration
+file.``, together with the extension key, the file name and the exception
+message. The logger channel is
+``DWenzel\T3extensionTools\Service\YamlPluginRegistrationService``.
 
 ..  list-table::
     :header-rows: 1
+    :widths: 50 15 35
 
-    *   - Field
-        - Type
-        - Required
-        - Description
+    *   - Exception message
+        - Code
+        - Cause
 
-    *   - ``wizardItems``
-        - array
-        - No
-        - Custom wizard items for the plugin
+    *   - ``Plugin configuration must contain a "plugin" section``
+        - 7068134753
+        - Empty file, the content is not a map, or ``plugin`` is missing or
+          null
 
-..  _configuration-yaml-plugins-usage:
+    *   - ``The "plugin" section must be a map``
+        - 1763200001
+        - ``plugin`` is a scalar or a list
 
-Usage
-=====
+    *   - ``"plugin.extensionName" must be a non-empty string``
+        - 1763200002
+        - Missing, not a string, or empty after trimming
 
-#.  Create a YAML file in your extension's :file:`Configuration/Plugins`
-    directory
-#.  Configure your plugin using the format described above
-#.  The ``PluginConfigurationScanner`` will automatically discover and process
-    these files
+    *   - ``"plugin.name" must be a non-empty string``
+        - 1763200002
+        - Missing, not a string, or empty after trimming
+
+    *   - ``"plugin.type" must be a string``
+        - 1763200003
+        - ``type`` is set, but not a string
+
+    *   - ``"plugin.controllerActions" must be a map of controller class =>
+          actions``
+        - 1763200004
+        - ``controllerActions`` is set, but a scalar
+
+    *   - ``"plugin.nonCacheableControllerActions" must be a map of
+          controller class => actions``
+        - 1763200004
+        - ``nonCacheableControllerActions`` is set, but a scalar
+
+    *   - ``The "registration" section must be a map``
+        - 1763200005
+        - ``registration`` is set, but a scalar
+
+    *   - ``"registration.<key>" must be a string``
+        - 1765032001
+        - A ``registration`` value is a list or a map
+
+    *   - YAML syntax error (``Symfony\Component\Yaml\Exception\ParseException``)
+        - 0
+        - The file is not valid YAML
+
+The parser does not check:
+
+*   whether a controller class exists or the actions are strings,
+*   whether ``type`` is a supported value (see
+    :ref:`configuration-yaml-plugins-type`),
+*   whether a plugin name is used twice.
+
+Such errors surface in TYPO3 itself, either as an exception while
+:file:`ext_localconf.php` is loaded (not caught, see above) or when the
+plugin is rendered.
 
 ..  _configuration-yaml-plugins-benefits:
 
 Benefits
 ========
 
-*   Declarative configuration instead of imperative PHP classes
-*   Easier to maintain and understand
-*   Separation of configuration from code
-*   No need to create PHP classes for simple plugin configuration
+*   Declarative configuration instead of PHP classes
+*   No PHP class needed for a simple plugin
+*   Configuration and registration of a plugin in one file
