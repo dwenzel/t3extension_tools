@@ -91,12 +91,13 @@ jobs:
         run: composer test:functional
 
   functional-tests-mariadb:
-    name: "Functional Tests on MariaDB 10.11 with TYPO3 ${{ matrix.typo3-version }} and PHP 8.4"
+    name: "Functional Tests on MariaDB 10.11 with TYPO3 ${{ matrix.typo3-version }} and PHP ${{ matrix.php-version }}"
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
         typo3-version: ['^13.4', '^14.3']
+        php-version: ['8.4']
 
     services:
       mariadb:
@@ -123,10 +124,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup PHP version 8.4
+      - name: Setup PHP version ${{ matrix.php-version }}
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php-version }}
           extensions: mbstring, xml, intl, zip, json, iconv, gd, mysqli
           coverage: none
           tools: composer:v2
