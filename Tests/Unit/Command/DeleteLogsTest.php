@@ -58,7 +58,7 @@ class DeleteLogsTest extends TestCase
                 return $this->hasDatePrefix($pattern);
             }
 
-            public function callDetermineAbsoluteDirectoryPath(InputInterface $input): string
+            public function callDetermineAbsoluteDirectoryPath(InputInterface $input): ?string
             {
                 return $this->determineAbsoluteDirectoryPath($input);
             }
@@ -97,7 +97,7 @@ class DeleteLogsTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * @return array<string, array{string, ?string}>
      */
     public static function directoryDataProvider(): array
     {
@@ -109,7 +109,14 @@ class DeleteLogsTest extends TestCase
             'subdirectory of var/log' => ['var/log/archive', self::VAR_PATH . '/log/archive'],
             'other directory below var' => ['var/transient', self::VAR_PATH . '/transient'],
             'var path with dot segments' => ['var/log/../cache', self::VAR_PATH . '/cache'],
-            'dot segments leaving var' => ['var/../fileadmin', self::PUBLIC_PATH . '/fileadmin'],
+            'dot segments leaving and re-entering var' => ['var/../var/log', self::VAR_PATH . '/log'],
+            'var path with leading dot segment' => ['./var/log', self::VAR_PATH . '/log'],
+            'relative path with dot segments leading to var' => ['fileadmin/../var/log', self::VAR_PATH . '/log'],
+            'dot segments leaving var' => ['var/../fileadmin', null],
+            'parent of var' => ['var/..', null],
+            'parent of var with dot segment' => ['var/./..', null],
+            'parent of var below var/log' => ['var/log/../..', null],
+            'parent of var with leading dot segment' => ['./var/..', null],
             'relative path starting with var but not var directory' => ['various/logs', self::PUBLIC_PATH . '/various/logs'],
             'relative path containing var' => ['fileadmin/var/log', self::PUBLIC_PATH . '/fileadmin/var/log'],
             'relative path' => ['fileadmin/logs', self::PUBLIC_PATH . '/fileadmin/logs'],
@@ -121,7 +128,7 @@ class DeleteLogsTest extends TestCase
 
     #[Test]
     #[DataProvider('directoryDataProvider')]
-    public function determineAbsoluteDirectoryPathReturnsExpectedPath(string $directory, string $expected): void
+    public function determineAbsoluteDirectoryPathReturnsExpectedPath(string $directory, ?string $expected): void
     {
         $input = self::createStub(InputInterface::class);
         $input->method('getArgument')->willReturnMap([[DirectoryArgument::NAME, $directory]]);

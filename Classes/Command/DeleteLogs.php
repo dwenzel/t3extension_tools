@@ -45,7 +45,8 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
     public const MESSAGE_HELP_COMMAND = 'Deletes the files in "directory" whose name matches the regular expression "pattern"'
         . ' and which are older than "age" days. Subdirectories are not searched.' . PHP_EOL
         . 'Relative directories starting with "var/" are resolved against the TYPO3 var path,'
-        . ' other relative directories against the public path.' . PHP_EOL
+        . ' other relative directories against the public path.'
+        . ' A directory starting with "var/" must not lead out of the var path.' . PHP_EOL
         . 'If the pattern starts with ^[0-9]{4}-[0-9]{2}-[0-9]{2}, the age is taken from the date'
         . ' at the beginning of the file name, otherwise from the modification time.' . PHP_EOL . PHP_EOL
         . 'Example: %command.full_name% 30 var/log \'/\\.log$/\'' . PHP_EOL . PHP_EOL
@@ -98,6 +99,10 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
         $this->io->comment(TypeConversion::scalarToString(static::MESSAGE_STARTING));
 
         $absDirectoryPath = $this->determineAbsoluteDirectoryPath($input);
+        if ($absDirectoryPath === null) {
+            $this->io->error(sprintf(self::ERROR_INVALID_PATH, (string)$input->getArgument(DirectoryArgument::NAME)));
+            return self::FAILURE;
+        }
         // includes the paths in lockRootPath
         if (!GeneralUtility::isAllowedAbsPath($absDirectoryPath) || !is_dir($absDirectoryPath)) {
             $this->io->error(sprintf(self::ERROR_INVALID_PATH, $absDirectoryPath));
@@ -151,22 +156,49 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
      * Absolute paths are used as given. Relative paths starting with `var/`
      * (including the default `var/log` and `var` itself) are resolved against
      * the TYPO3 var path, all other relative paths against the public path.
+     *
+     * Returns null for a `var/` path that leads out of the var path,
+     * e.g. `var/..` or `var/../fileadmin`.
      */
-    protected function determineAbsoluteDirectoryPath(InputInterface $input): string
+    protected function determineAbsoluteDirectoryPath(InputInterface $input): ?string
     {
-        $directory = PathUtility::getCanonicalPath(
-            (string)$input->getArgument(DirectoryArgument::NAME)
-        );
+        $argument = (string)$input->getArgument(DirectoryArgument::NAME);
+        $directory = PathUtility::getCanonicalPath($argument);
 
         if (PathUtility::isAbsolutePath($directory)) {
             return $directory;
         }
 
-        if ($directory === self::VAR_DIRECTORY || str_starts_with($directory, self::VAR_DIRECTORY . '/')) {
-            return Environment::getVarPath() . substr($directory, strlen(self::VAR_DIRECTORY));
+        // the argument decides first, so that `var/..` is not taken for the public path
+        $pathInVarDirectory = $this->getPathInVarDirectory($argument) ?? $this->getPathInVarDirectory($directory);
+        if ($pathInVarDirectory !== null) {
+            $varPath = PathUtility::getCanonicalPath(Environment::getVarPath());
+            $absolutePath = PathUtility::getCanonicalPath($varPath . '/' . $pathInVarDirectory);
+            if ($absolutePath !== $varPath && !str_starts_with($absolutePath, $varPath . '/')) {
+                return null;
+            }
+            return $absolutePath;
         }
 
         return Environment::getPublicPath() . '/' . $directory;
+    }
+
+    /**
+     * The part of a relative path after a leading `var` segment, e.g. `log/../x`
+     * for `./var/log/../x`, or null if the path does not start with `var`.
+     * Empty and `.` segments are ignored.
+     */
+    protected function getPathInVarDirectory(string $path): ?string
+    {
+        $segments = array_values(array_filter(
+            explode('/', $path),
+            static fn(string $segment): bool => $segment !== '' && $segment !== '.'
+        ));
+        if (($segments[0] ?? null) !== self::VAR_DIRECTORY) {
+            return null;
+        }
+
+        return implode('/', array_slice($segments, 1));
     }
 
     /**
