@@ -13,6 +13,7 @@ use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntPropertyPlugin;
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntTableConnectionUser;
 use DWenzel\T3extensionTools\Traits\Upgrade\UpgradeWizardTrait;
 use DWenzel\T3extensionTools\Update\DescribableTrait;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Database\Connection;
@@ -70,6 +71,7 @@ class NonStrictConsumerTest extends TestCase
     }
 
     #[Test]
+    #[IgnoreDeprecations]
     public function deprecatedDescribableTraitIsConvertedAndTriggersDeprecation(): void
     {
         $this->expectUserDeprecationMessage(

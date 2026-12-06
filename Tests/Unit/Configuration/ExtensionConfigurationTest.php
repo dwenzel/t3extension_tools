@@ -6,6 +6,7 @@ namespace DWenzel\T3extensionTools\Tests\Unit\Configuration;
 
 use DWenzel\T3extensionTools\Configuration\ExtensionConfiguration;
 use DWenzel\T3extensionTools\Configuration\InvalidConfigurationException;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Imaging\IconProvider\BitmapIconProvider;
@@ -57,7 +58,7 @@ class ExtensionConfigurationTest extends TestCase
         $testClass::testRegisterWithEmptyArray();
     }
 
-    #[Test] public function registerIconsRegistersEachIconWithItsProvider(): void
+    #[Test] #[IgnoreDeprecations] public function registerIconsRegistersEachIconWithItsProvider(): void
     {
         $registered = [];
         $iconRegistryMock = $this->createMock(IconRegistry::class);
@@ -87,7 +88,7 @@ class ExtensionConfigurationTest extends TestCase
         );
     }
 
-    #[Test] public function registerIconsTriggersDeprecation(): void
+    #[Test] #[IgnoreDeprecations] public function registerIconsTriggersDeprecation(): void
     {
         $this->expectUserDeprecationMessage(
             'DWenzel\\T3extensionTools\\Configuration\\ExtensionConfiguration::registerIcons() is deprecated'

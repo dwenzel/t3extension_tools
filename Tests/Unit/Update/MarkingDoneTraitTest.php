@@ -15,6 +15,7 @@ namespace DWenzel\T3extensionTools\Tests\Unit\Update;
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\Upgrade\DeprecatedMarkingDoneWizard;
 use DWenzel\T3extensionTools\Traits\Upgrade\MarkingDoneTrait as UpgradeMarkingDoneTrait;
 use DWenzel\T3extensionTools\Update\MarkingDoneTrait;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Registry;
@@ -32,6 +33,7 @@ class MarkingDoneTraitTest extends TestCase
     }
 
     #[Test]
+    #[IgnoreDeprecations]
     public function markWizardAsDoneWritesClassNameToRegistryAndTriggersDeprecation(): void
     {
         $this->expectUserDeprecationMessage(
