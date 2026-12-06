@@ -8,9 +8,10 @@ Version 7.1 contains no breaking changes. It deprecates one of the two trait
 sets for upgrade wizards and moves the remaining traits from
 ``DWenzel\T3extensionTools\Update\`` to
 ``DWenzel\T3extensionTools\Traits\Upgrade\``. It also deprecates the
-example command and the example upgrade wizard. One bugfix changes how the
-command ``t3extension-tools:delete-logs`` resolves relative ``var/``
-directories, see :ref:`upgrade-7-1-delete-logs-var-paths`.
+example command and the example upgrade wizard. Two bugfixes change the
+command ``t3extension-tools:delete-logs``: how it resolves relative ``var/``
+directories, see :ref:`upgrade-7-1-delete-logs-var-paths`, and which
+directories it accepts, see :ref:`upgrade-7-1-delete-logs-parent-paths`.
 
 ..  _upgrade-7-1-upgrade-wizard-traits:
 
@@ -248,3 +249,22 @@ All other relative directories are resolved against the public path as
 before, and absolute paths are used as given. The directory must still be an
 allowed path. If you have used a directory below :file:`public/var/`, give its
 absolute path instead.
+
+..  _upgrade-7-1-delete-logs-parent-paths:
+
+``delete-logs``: relative paths out of the public directory
+===========================================================
+
+The command ``t3extension-tools:delete-logs`` accepted a directory if it was
+inside one of the paths in
+:php:`$GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath']`, without checking the
+path for ``..``. If ``lockRootPath`` contained the public directory or one of
+its parents, a relative directory like ``..`` resolved to
+:file:`<public directory>/..` and was accepted.
+
+The directory is now checked with ``GeneralUtility::isAllowedAbsPath()`` only.
+This check includes the paths in ``lockRootPath`` and rejects paths that
+contain ``..``. Such a directory now ends with ``Invalid log file path`` and
+exit code ``1``, and no file is deleted. If you need a directory outside of
+the public directory, give its absolute path. Directories inside the project
+directory or inside a path in ``lockRootPath`` are accepted as before.

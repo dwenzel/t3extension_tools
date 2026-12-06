@@ -90,11 +90,8 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
         $this->io->comment(TypeConversion::scalarToString(static::MESSAGE_STARTING));
 
         $absDirectoryPath = $this->determineAbsoluteDirectoryPath($input);
-        if (
-            !(GeneralUtility::isAllowedAbsPath($absDirectoryPath)
-                || PathUtility::isAllowedAdditionalPath($absDirectoryPath))
-            || !is_dir($absDirectoryPath)
-        ) {
+        // includes the paths in lockRootPath
+        if (!GeneralUtility::isAllowedAbsPath($absDirectoryPath) || !is_dir($absDirectoryPath)) {
             $this->io->error(sprintf(self::ERROR_INVALID_PATH, $absDirectoryPath));
             return self::FAILURE;
         }
