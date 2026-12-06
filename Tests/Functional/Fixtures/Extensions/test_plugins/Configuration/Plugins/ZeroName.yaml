@@ -1,0 +1,6 @@
+# invalid: TYPO3 treats the plugin name "0" as empty and would throw during boot, the file must be skipped
+plugin:
+  extensionName: 'TestPlugins'
+  name: '0'
+  controllerActions:
+    DWenzel\T3extensionTools\TestPlugins\Controller\ListController: 'list'

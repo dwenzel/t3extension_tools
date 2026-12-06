@@ -107,6 +107,65 @@ class PluginConfigurationParserTest extends TestCase
                     'getPluginGroup' => '',
                 ],
             ],
+            'boolean registration values are converted to strings' => [
+                <<<YAML
+                plugin:
+                  extensionName: 'TestExtension'
+                  name: 'TestPlugin'
+                registration:
+                  title: true
+                  description: false
+                YAML,
+                [
+                    'getPluginTitle' => '1',
+                    'getPluginDescription' => '',
+                ],
+            ],
+            'extension name and plugin name are trimmed' => [
+                <<<YAML
+                plugin:
+                  extensionName: ' TestExtension '
+                  name: "\tTestPlugin "
+                YAML,
+                [
+                    'getExtensionName' => 'TestExtension',
+                    'getPluginName' => 'TestPlugin',
+                ],
+            ],
+            'empty controller action maps' => [
+                <<<YAML
+                plugin:
+                  extensionName: 'TestExtension'
+                  name: 'TestPlugin'
+                  controllerActions: {}
+                  nonCacheableControllerActions: {}
+                YAML,
+                [
+                    'getControllerActions' => [],
+                    'getNonCacheableControllerActions' => [],
+                ],
+            ],
+            'several controllers with string and list values' => [
+                <<<YAML
+                plugin:
+                  extensionName: 'TestExtension'
+                  name: 'TestPlugin'
+                  controllerActions:
+                    Vendor\Ext\Controller\FirstController: 'list,show'
+                    Vendor\Ext\Controller\SecondController: ['list']
+                  nonCacheableControllerActions:
+                    Vendor\Ext\Controller\SecondController: ['list']
+                YAML,
+                [
+                    'getControllerActions' => [
+                        'Vendor\Ext\Controller\FirstController' => 'list,show',
+                        'Vendor\Ext\Controller\SecondController' => ['list'],
+                    ],
+                    'getNonCacheableControllerActions' => [
+                        'Vendor\Ext\Controller\SecondController' => ['list'],
+                    ],
+                ],
+            ],
             'registration values default to empty strings' => [
                 <<<YAML
                 plugin:
@@ -187,6 +246,96 @@ class PluginConfigurationParserTest extends TestCase
         $this->expectExceptionCode(1765032001);
 
         $this->subject->parseYaml($yaml);
+    }
+
+    /**
+     * @return array<string, array{string, int, string}>
+     */
+    public static function invalidNameDataProvider(): array
+    {
+        return [
+            'extension name "0"' => ["extensionName: '0'\n  name: 'TestPlugin'", 1796573861, '"plugin.extensionName" must not be "0"'],
+            'extension name "0" with spaces' => ["extensionName: ' 0 '\n  name: 'TestPlugin'", 1796573861, '"plugin.extensionName" must not be "0"'],
+            'plugin name "0"' => ["extensionName: 'TestExtension'\n  name: '0'", 1796573861, '"plugin.name" must not be "0"'],
+            'whitespace plugin name' => ["extensionName: 'TestExtension'\n  name: ' '", 1763200002, '"plugin.name" must be a non-empty string'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidNameDataProvider')]
+    public function parseYamlThrowsExceptionForInvalidName(string $names, int $code, string $message): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionCode($code);
+        $this->expectExceptionMessage($message);
+
+        $this->subject->parseYaml("plugin:\n  " . $names);
+    }
+
+    /**
+     * @return array<string, array{string, int, string}>
+     */
+    public static function invalidControllerActionsDataProvider(): array
+    {
+        return [
+            'plain list' => ["controllerActions: ['list']", 1796573862, '"plugin.controllerActions" must have controller class names as keys, found "0"'],
+            'plain list of non-cacheable actions' => ["nonCacheableControllerActions: ['list', 'show']", 1796573862, '"plugin.nonCacheableControllerActions" must have controller class names as keys, found "0"'],
+            'integer key' => ["controllerActions:\n    123: 'list'", 1796573862, 'found "123"'],
+            'empty key' => ["controllerActions:\n    '': 'list'", 1796573862, 'found ""'],
+            'whitespace key' => ["controllerActions:\n    ' ': 'list'", 1796573862, 'found " "'],
+            'empty string' => ["controllerActions:\n    Test: ''", 1796573863, '"plugin.controllerActions.Test" must be a non-empty string or a non-empty list of non-empty strings'],
+            'whitespace string' => ["controllerActions:\n    Test: ' '", 1796573863, '"plugin.controllerActions.Test"'],
+            'integer' => ["controllerActions:\n    Test: 1", 1796573863, '"plugin.controllerActions.Test"'],
+            'boolean' => ["controllerActions:\n    Test: true", 1796573863, '"plugin.controllerActions.Test"'],
+            'null' => ["controllerActions:\n    Test: ~", 1796573863, '"plugin.controllerActions.Test"'],
+            'empty list' => ["controllerActions:\n    Test: []", 1796573863, '"plugin.controllerActions.Test"'],
+            'list with empty string' => ["controllerActions:\n    Test: ['list', '']", 1796573863, '"plugin.controllerActions.Test"'],
+            'list with integer' => ["controllerActions:\n    Test: ['list', 1]", 1796573863, '"plugin.controllerActions.Test"'],
+            'nested list' => ["controllerActions:\n    Test: [['list']]", 1796573863, '"plugin.controllerActions.Test"'],
+            'map instead of list' => ["controllerActions:\n    Test:\n      a: 'list'", 1796573863, '"plugin.controllerActions.Test"'],
+            'invalid non-cacheable actions' => ["nonCacheableControllerActions:\n    Test: ''", 1796573863, '"plugin.nonCacheableControllerActions.Test"'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidControllerActionsDataProvider')]
+    public function parseYamlThrowsExceptionForInvalidControllerActions(string $actions, int $code, string $message): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionCode($code);
+        $this->expectExceptionMessage($message);
+
+        $this->subject->parseYaml("plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  " . $actions);
+    }
+
+    /**
+     * @return array<string, array{string, int, string}>
+     */
+    public static function invalidFileContentDataProvider(): array
+    {
+        return [
+            'plugin name "0"' => ["plugin:\n  extensionName: 'TestExtension'\n  name: '0'", 1796573861, '"plugin.name" must not be "0" in %s'],
+            'plain list of actions' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  controllerActions: ['list']", 1796573862, 'found "0" in %s'],
+            'empty actions' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  controllerActions:\n    Test: ''", 1796573863, '"plugin.controllerActions.Test" must be a non-empty string or a non-empty list of non-empty strings in %s'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidFileContentDataProvider')]
+    public function parseFileThrowsExceptionNamingTheFileForInvalidContent(string $yaml, int $code, string $message): void
+    {
+        $filePath = tempnam(sys_get_temp_dir(), 'plugin');
+        self::assertIsString($filePath);
+        file_put_contents($filePath, $yaml);
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionCode($code);
+            $this->expectExceptionMessage(sprintf($message, $filePath));
+
+            $this->subject->parseFile($filePath);
+        } finally {
+            unlink($filePath);
+        }
     }
 
     #[Test]
