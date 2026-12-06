@@ -265,9 +265,11 @@ class PluginConfigurationParser
     }
 
     /**
-     * Keys must be controller class names, values a non-empty string
-     * (comma-separated actions) or a non-empty list of non-empty strings.
-     * Whether the controller class exists is not checked.
+     * Keys must be controller class names. Whether the class exists is not
+     * checked. TYPO3 casts scalar values to string and splits them at
+     * commas, and keeps arrays as they are; empty actions have no effect.
+     * Only arrays containing arrays are rejected, they cannot be used as
+     * action names.
      *
      * @param array<array-key, mixed> $plugin
      * @throws \RuntimeException
@@ -293,7 +295,7 @@ class PluginConfigurationParser
                 if (!$this->isValidActionList($actions)) {
                     throw new \RuntimeException(
                         sprintf(
-                            '"plugin.%s.%s" must be a non-empty string or a non-empty list of non-empty strings%s',
+                            '"plugin.%s.%s" must be a string or a list of strings, found a nested list or map%s',
                             $key,
                             $controller,
                             $this->describeSource($source)
@@ -307,14 +309,11 @@ class PluginConfigurationParser
 
     private function isValidActionList(mixed $actions): bool
     {
-        if (is_string($actions)) {
-            return trim($actions) !== '';
-        }
-        if (!is_array($actions) || $actions === [] || !array_is_list($actions)) {
-            return false;
+        if (!is_array($actions)) {
+            return $actions === null || is_scalar($actions);
         }
         foreach ($actions as $action) {
-            if (!is_string($action) || trim($action) === '') {
+            if ($action !== null && !is_scalar($action)) {
                 return false;
             }
         }

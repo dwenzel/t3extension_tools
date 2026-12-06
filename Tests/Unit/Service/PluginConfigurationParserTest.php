@@ -283,17 +283,9 @@ class PluginConfigurationParserTest extends TestCase
             'integer key' => ["controllerActions:\n    123: 'list'", 1796573862, 'found "123"'],
             'empty key' => ["controllerActions:\n    '': 'list'", 1796573862, 'found ""'],
             'whitespace key' => ["controllerActions:\n    ' ': 'list'", 1796573862, 'found " "'],
-            'empty string' => ["controllerActions:\n    Test: ''", 1796573863, '"plugin.controllerActions.Test" must be a non-empty string or a non-empty list of non-empty strings'],
-            'whitespace string' => ["controllerActions:\n    Test: ' '", 1796573863, '"plugin.controllerActions.Test"'],
-            'integer' => ["controllerActions:\n    Test: 1", 1796573863, '"plugin.controllerActions.Test"'],
-            'boolean' => ["controllerActions:\n    Test: true", 1796573863, '"plugin.controllerActions.Test"'],
-            'null' => ["controllerActions:\n    Test: ~", 1796573863, '"plugin.controllerActions.Test"'],
-            'empty list' => ["controllerActions:\n    Test: []", 1796573863, '"plugin.controllerActions.Test"'],
-            'list with empty string' => ["controllerActions:\n    Test: ['list', '']", 1796573863, '"plugin.controllerActions.Test"'],
-            'list with integer' => ["controllerActions:\n    Test: ['list', 1]", 1796573863, '"plugin.controllerActions.Test"'],
-            'nested list' => ["controllerActions:\n    Test: [['list']]", 1796573863, '"plugin.controllerActions.Test"'],
-            'map instead of list' => ["controllerActions:\n    Test:\n      a: 'list'", 1796573863, '"plugin.controllerActions.Test"'],
-            'invalid non-cacheable actions' => ["nonCacheableControllerActions:\n    Test: ''", 1796573863, '"plugin.nonCacheableControllerActions.Test"'],
+            'nested list' => ["controllerActions:\n    Test: [['list']]", 1796573863, '"plugin.controllerActions.Test" must be a string or a list of strings, found a nested list or map'],
+            'map in list' => ["controllerActions:\n    Test:\n      - 'list'\n      - a: 'show'", 1796573863, '"plugin.controllerActions.Test"'],
+            'nested non-cacheable actions' => ["nonCacheableControllerActions:\n    Test: [['list']]", 1796573863, '"plugin.nonCacheableControllerActions.Test"'],
         ];
     }
 
@@ -309,6 +301,43 @@ class PluginConfigurationParserTest extends TestCase
     }
 
     /**
+     * TYPO3 casts scalar values to string, splits them at commas and keeps
+     * lists as they are. Empty actions have no effect and are accepted.
+     *
+     * @return array<string, array{string, mixed}>
+     */
+    public static function acceptedActionValueDataProvider(): array
+    {
+        return [
+            'empty string' => ["''", ''],
+            'whitespace string' => ["' '", ' '],
+            'string with trailing comma' => ["'list,'", 'list,'],
+            'integer' => ['1', 1],
+            'boolean' => ['true', true],
+            'null' => ['~', null],
+            'empty list' => ['[]', []],
+            'list with empty string' => ["['list', '']", ['list', '']],
+            'list with integer' => ["['list', 1]", ['list', 1]],
+            'list with null' => ["['list', ~]", ['list', null]],
+            'map of strings' => ['{a: list}', ['a' => 'list']],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('acceptedActionValueDataProvider')]
+    public function parseYamlAcceptsActionValuesThatTypo3Accepts(string $value, mixed $expected): void
+    {
+        $result = $this->subject->parseYaml(sprintf(
+            "plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  controllerActions:\n    Test: %1\$s\n  nonCacheableControllerActions:\n    Test: %1\$s",
+            $value
+        ));
+
+        self::assertInstanceOf(PluginConfigurationInterface::class, $result);
+        self::assertSame(['Test' => $expected], $result->getControllerActions());
+        self::assertSame(['Test' => $expected], $result->getNonCacheableControllerActions());
+    }
+
+    /**
      * @return array<string, array{string, int, string}>
      */
     public static function invalidFileContentDataProvider(): array
@@ -316,7 +345,7 @@ class PluginConfigurationParserTest extends TestCase
         return [
             'plugin name "0"' => ["plugin:\n  extensionName: 'TestExtension'\n  name: '0'", 1796573861, '"plugin.name" must not be "0" in %s'],
             'plain list of actions' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  controllerActions: ['list']", 1796573862, 'found "0" in %s'],
-            'empty actions' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  controllerActions:\n    Test: ''", 1796573863, '"plugin.controllerActions.Test" must be a non-empty string or a non-empty list of non-empty strings in %s'],
+            'nested actions' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  controllerActions:\n    Test: [['list']]", 1796573863, '"plugin.controllerActions.Test" must be a string or a list of strings, found a nested list or map in %s'],
         ];
     }
 

@@ -160,13 +160,17 @@ numbers.
 The value lists action names without the ``Action`` suffix, in one of two
 forms:
 
-*   a non-empty comma-separated string: ``'list,show'``
-*   a non-empty list of non-empty strings: ``['list', 'show']``
+*   a comma-separated string: ``'list,show'``
+*   a list of strings: ``['list', 'show']``
 
-Both forms can be mixed within one map. Any other value (empty string,
-number, boolean, null, empty list, map, or a list with entries that are not
-non-empty strings) is rejected. The parser passes valid values to TYPO3
-unchanged; TYPO3 splits strings at commas and trims the parts.
+Both forms can be mixed within one map. The parser passes the values to
+TYPO3 unchanged; TYPO3 converts other scalar values to strings, splits
+strings at commas and trims the parts. A list that contains a list or a map
+(for example ``[['list']]``) is rejected.
+
+Empty actions are accepted and have no effect: an empty string, ``~``
+(null), an empty list, and empty entries such as in ``'list,'`` or
+``['list', '']``. A controller without actions cannot be called.
 
 The first action of the first controller in ``controllerActions`` is the
 default action of the plugin.
@@ -343,10 +347,10 @@ message. The logger channel is
           is a number (for example in a list) or an empty string, see
           :ref:`configuration-yaml-plugins-actions`
 
-    *   - ``"plugin.<key>.<controller>" must be a non-empty string or a
-          non-empty list of non-empty strings in <file>``
+    *   - ``"plugin.<key>.<controller>" must be a string or a list of
+          strings, found a nested list or map in <file>``
         - 1796573863
-        - The actions of a controller have another type or are empty, see
+        - The actions of a controller contain a list or a map, see
           :ref:`configuration-yaml-plugins-actions`
 
     *   - ``The "registration" section must be a map``
@@ -366,8 +370,9 @@ message. The logger channel is
 The parser does not check:
 
 *   whether a controller class exists or has the named actions,
-*   the parts of a comma-separated action string (``'list,'`` is passed
-    to TYPO3 with an empty second action),
+*   whether actions are empty (``''``, ``~``, ``[]``, ``'list,'`` and
+    ``['list', '']`` are passed to TYPO3, empty actions have no effect),
+*   whether the actions are strings (TYPO3 converts numbers and booleans),
 *   whether the actions in ``nonCacheableControllerActions`` are also
     listed in ``controllerActions``,
 *   whether ``registration`` is a map rather than a list (the entries of a
