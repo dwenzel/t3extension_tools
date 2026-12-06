@@ -115,13 +115,15 @@ plugin (required)
         - string
         - Yes
         - Extension name in UpperCamelCase (``MyExtension``) or extension key
-          (``my_extension``). Must not be empty.
+          (``my_extension``). Leading and trailing whitespace is removed.
+          Must not be empty or ``0``.
 
     *   - ``name``
         - string
         - Yes
-        - Plugin name in UpperCamelCase, unique within the extension. Must
-          not be empty.
+        - Plugin name in UpperCamelCase, unique within the extension.
+          Leading and trailing whitespace is removed. Must not be empty or
+          ``0``.
 
     *   - ``type``
         - string
@@ -150,7 +152,10 @@ Controller actions
 The keys of ``controllerActions`` and ``nonCacheableControllerActions`` are
 fully qualified controller class names, for example
 ``MyVendor\MyExtension\Controller\EventController``. Short names such as
-``Event`` are not resolved.
+``Event`` are not resolved. The parser checks that each key is a non-empty
+string, but not whether the class exists. A list instead of a map (for
+example ``controllerActions: ['list']``) is rejected, because its keys are
+numbers.
 
 The value lists action names without the ``Action`` suffix, in one of two
 forms:
@@ -159,7 +164,13 @@ forms:
 *   a list of strings: ``['list', 'show']``
 
 Both forms can be mixed within one map. The parser passes the values to
-TYPO3 unchanged; TYPO3 splits strings at commas and trims the parts.
+TYPO3 unchanged; TYPO3 converts other scalar values to strings, splits
+strings at commas and trims the parts. A list that contains a list or a map
+(for example ``[['list']]``) is rejected.
+
+Empty actions are accepted and have no effect: an empty string, ``~``
+(null), an empty list, and empty entries such as in ``'list,'`` or
+``['list', '']``. A controller without actions cannot be called.
 
 The first action of the first controller in ``controllerActions`` is the
 default action of the plugin.
@@ -203,8 +214,11 @@ registration (optional)
 -----------------------
 
 The ``registration`` section controls how the plugin appears in the backend.
-All keys are optional. Scalar values (numbers, booleans) are converted to
-strings; ``~`` (null) is treated like a missing key.
+All keys are optional. Scalar values are converted to strings: numbers to
+their string form (``2024`` becomes ``'2024'``), ``true`` to ``'1'`` and
+``false`` to an empty string. ``~`` (null) is treated like a missing key.
+For ``title``, ``icon`` and ``group``, an empty string, ``'0'`` and
+``false`` result in the default value.
 
 ..  list-table::
     :header-rows: 1
@@ -298,6 +312,13 @@ message. The logger channel is
         - 1763200002
         - Missing, not a string, or empty after trimming
 
+    *   - ``"plugin.<key>" must not be "0" in <file>: TYPO3 treats it as
+          empty``
+        - 1796573861
+        - ``extensionName`` or ``name`` is ``0`` after trimming. TYPO3 would
+          throw an exception (1239891990 or 1239891988) while
+          :file:`ext_localconf.php` is loaded.
+
     *   - ``"plugin.type" must be a string``
         - 1763200003
         - ``type`` is set, but not a string
@@ -319,13 +340,28 @@ message. The logger channel is
         - 1763200004
         - ``nonCacheableControllerActions`` is set, but a scalar
 
+    *   - ``"plugin.<key>" must have controller class names as keys, found
+          "<controller>" in <file>``
+        - 1796573862
+        - A key of ``controllerActions`` or ``nonCacheableControllerActions``
+          is a number (for example in a list) or an empty string, see
+          :ref:`configuration-yaml-plugins-actions`
+
+    *   - ``"plugin.<key>.<controller>" must be a string or a list of
+          strings, found a nested list or map in <file>``
+        - 1796573863
+        - The actions of a controller contain a list or a map, see
+          :ref:`configuration-yaml-plugins-actions`
+
     *   - ``The "registration" section must be a map``
         - 1763200005
         - ``registration`` is set, but a scalar
 
     *   - ``"registration.<key>" must be a string``
         - 1765032001
-        - A ``registration`` value is a list or a map
+        - A ``registration`` value is a list or a map. Numbers and booleans
+          are converted, see
+          :ref:`configuration-yaml-plugins-section-registration`
 
     *   - YAML syntax error (``Symfony\Component\Yaml\Exception\ParseException``)
         - 0
@@ -333,15 +369,18 @@ message. The logger channel is
 
 The parser does not check:
 
-*   whether a controller class exists or the actions are strings,
-*   whether ``controllerActions``, ``nonCacheableControllerActions`` and
-    ``registration`` are maps rather than lists (the entries of a list in
-    ``registration`` are ignored, a list of actions is passed to TYPO3),
+*   whether a controller class exists or has the named actions,
+*   whether actions are empty (``''``, ``~``, ``[]``, ``'list,'`` and
+    ``['list', '']`` are passed to TYPO3, empty actions have no effect),
+*   whether the actions are strings (TYPO3 converts numbers and booleans),
+*   whether the actions in ``nonCacheableControllerActions`` are also
+    listed in ``controllerActions``,
+*   whether ``registration`` is a map rather than a list (the entries of a
+    list are ignored),
 *   whether a plugin name is used twice.
 
-Such errors surface in TYPO3 itself, either as an exception while
-:file:`ext_localconf.php` is loaded (not caught, TYPO3 cannot boot until the
-file is fixed) or when the plugin is rendered.
+These errors do not stop TYPO3 from booting. They surface later in TYPO3
+itself, for example when the plugin is rendered.
 
 ..  _configuration-yaml-plugins-benefits:
 

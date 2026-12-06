@@ -93,6 +93,8 @@ class PluginConfigurationParser
 
         $this->validate($config);
         $this->validatePluginType($config['plugin']['type'] ?? null, $this->currentFilePath);
+        $config = $this->normalizeNames($config, $this->currentFilePath);
+        $this->validateControllerActions($config['plugin'], $this->currentFilePath);
 
         // Create anonymous class implementing the required interfaces
         return new class ($config) implements PluginConfigurationInterface, PluginRegistrationInterface {
@@ -234,6 +236,97 @@ class PluginConfigurationParser
     }
 
     /**
+     * Trims "plugin.extensionName" and "plugin.name". TYPO3 checks both with
+     * empty() in ExtensionUtility::configurePlugin() and registerPlugin()
+     * and throws for "0" (codes 1239891990 and 1239891988). That would stop
+     * TYPO3 from booting, so "0" is rejected here.
+     *
+     * @param array<string, mixed> $config
+     * @return array<string, mixed>
+     * @throws \RuntimeException
+     */
+    private function normalizeNames(array $config, string $source): array
+    {
+        foreach (['extensionName', 'name'] as $key) {
+            if (!is_string($config['plugin'][$key] ?? null)) {
+                continue;
+            }
+            $value = trim($config['plugin'][$key]);
+            if ($value === '0') {
+                throw new \RuntimeException(
+                    sprintf('"plugin.%s" must not be "0"%s: TYPO3 treats it as empty', $key, $this->describeSource($source)),
+                    1796573861
+                );
+            }
+            $config['plugin'][$key] = $value;
+        }
+
+        return $config;
+    }
+
+    /**
+     * Keys must be controller class names. Whether the class exists is not
+     * checked. TYPO3 casts scalar values to string and splits them at
+     * commas, and keeps arrays as they are; empty actions have no effect.
+     * Only arrays containing arrays are rejected, they cannot be used as
+     * action names.
+     *
+     * @param array<array-key, mixed> $plugin
+     * @throws \RuntimeException
+     */
+    private function validateControllerActions(array $plugin, string $source): void
+    {
+        foreach (['controllerActions', 'nonCacheableControllerActions'] as $key) {
+            if (!is_array($plugin[$key] ?? null)) {
+                continue;
+            }
+            foreach ($plugin[$key] as $controller => $actions) {
+                if (!is_string($controller) || trim($controller) === '') {
+                    throw new \RuntimeException(
+                        sprintf(
+                            '"plugin.%s" must have controller class names as keys, found "%s"%s',
+                            $key,
+                            $controller,
+                            $this->describeSource($source)
+                        ),
+                        1796573862
+                    );
+                }
+                if (!$this->isValidActionList($actions)) {
+                    throw new \RuntimeException(
+                        sprintf(
+                            '"plugin.%s.%s" must be a string or a list of strings, found a nested list or map%s',
+                            $key,
+                            $controller,
+                            $this->describeSource($source)
+                        ),
+                        1796573863
+                    );
+                }
+            }
+        }
+    }
+
+    private function isValidActionList(mixed $actions): bool
+    {
+        if (!is_array($actions)) {
+            return $actions === null || is_scalar($actions);
+        }
+        foreach ($actions as $action) {
+            if ($action !== null && !is_scalar($action)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function describeSource(string $source): string
+    {
+        return $source !== '' ? ' in ' . $source : '';
+    }
+
+    /**
      * TYPO3 throws an exception from ExtensionUtility::configurePlugin() for
      * an unsupported plugin type. That would stop TYPO3 from booting, so the
      * type is rejected here and the file is skipped like other invalid files.
@@ -253,7 +346,7 @@ class PluginConfigurationParser
             sprintf(
                 '"plugin.type" "%s" is not supported%s. Allowed values: "%s"',
                 $type,
-                $source !== '' ? ' in ' . $source : '',
+                $this->describeSource($source),
                 implode('", "', $allowedTypes)
             ),
             1796515201

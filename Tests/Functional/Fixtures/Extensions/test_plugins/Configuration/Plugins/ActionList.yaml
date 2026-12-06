@@ -1,0 +1,6 @@
+# invalid: controllerActions is a list instead of a map of controller class => actions, the file must be skipped
+plugin:
+  extensionName: 'TestPlugins'
+  name: 'ActionList'
+  controllerActions:
+    - 'list'

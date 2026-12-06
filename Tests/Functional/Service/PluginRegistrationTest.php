@@ -78,8 +78,10 @@ class PluginRegistrationTest extends FunctionalTestCase
     }
 
     /**
-     * MissingName.yaml (no plugin name) and InvalidType.yaml (unsupported
-     * plugin type) are skipped without breaking the boot.
+     * MissingName.yaml (no plugin name), InvalidType.yaml (unsupported
+     * plugin type), ZeroName.yaml and ZeroExtensionName.yaml (names TYPO3
+     * treats as empty) and ActionList.yaml (actions without controller
+     * class) are skipped without breaking the boot.
      */
     #[Test]
     public function invalidYamlFilesAreSkipped(): void
