@@ -25,7 +25,7 @@ use Symfony\Component\Console\Input\InputOption;
  ***************************************************************/
 
 /**
- * Class Example
+ * Option of the deprecated ExampleCommand.
  */
 class ExampleOption implements InputOptionInterface
 {
