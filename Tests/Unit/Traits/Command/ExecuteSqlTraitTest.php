@@ -12,7 +12,7 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Tests\Unit\Traits\Command;
 
-use DWenzel\T3extensionTools\Command\ExampleCommand;
+use DWenzel\T3extensionTools\TestExamples\Command\ExecuteSqlCommand;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -189,7 +189,7 @@ class ExecuteSqlTraitTest extends TestCase
      */
     private function splitSqlStatements(string $sql, bool $mysqlSyntax = true): array
     {
-        $subject = (new \ReflectionClass(ExampleCommand::class))->newInstanceWithoutConstructor();
+        $subject = (new \ReflectionClass(ExecuteSqlCommand::class))->newInstanceWithoutConstructor();
         $method = new \ReflectionMethod($subject, 'splitSqlStatements');
 
         /** @var list<string> $statements */

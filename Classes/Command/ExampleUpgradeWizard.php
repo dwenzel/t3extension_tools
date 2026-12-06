@@ -56,6 +56,10 @@ use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
  * The attribute and interfaces from the namespace TYPO3\CMS\Install are
  * available in TYPO3 13 and 14. TYPO3 14 deprecates them in favour of
  * TYPO3\CMS\Core\Attribute\UpgradeWizard and TYPO3\CMS\Core\Upgrades\*.
+ *
+ * @deprecated since 7.1, will be removed in 8.0. Use
+ * \DWenzel\T3extensionTools\Traits\Upgrade\UpgradeWizardTrait in an upgrade
+ * wizard of your own, as shown above and in the documentation.
  */
 final class ExampleUpgradeWizard implements UpgradeWizardInterface
 {

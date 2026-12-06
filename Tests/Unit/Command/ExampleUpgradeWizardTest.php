@@ -13,12 +13,14 @@ declare(strict_types=1);
 namespace DWenzel\T3extensionTools\Tests\Unit\Command;
 
 use DWenzel\T3extensionTools\Command\ExampleUpgradeWizard;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use TYPO3\CMS\Install\Updates\DatabaseUpdatedPrerequisite;
 use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
 
+/**
+ * The deprecated ExampleUpgradeWizard is not registered. UpgradeWizardTrait is
+ * tested with the fixture extension "test_examples", see UpgradeWizardTraitTest.
+ */
 class ExampleUpgradeWizardTest extends TestCase
 {
     #[Test]
@@ -31,36 +33,5 @@ class ExampleUpgradeWizardTest extends TestCase
     public function hasNoAttributeToRegisterIt(): void
     {
         self::assertSame([], (new \ReflectionClass(ExampleUpgradeWizard::class))->getAttributes());
-    }
-
-    /**
-     * @return array<string, array{string, mixed}>
-     */
-    public static function accessorDataProvider(): array
-    {
-        return [
-            'title' => ['getTitle', ExampleUpgradeWizard::TITLE],
-            'description' => ['getDescription', ExampleUpgradeWizard::DESCRIPTION],
-            'prerequisites' => ['getPrerequisites', [DatabaseUpdatedPrerequisite::class]],
-        ];
-    }
-
-    #[Test]
-    #[DataProvider('accessorDataProvider')]
-    public function accessorReturnsValueOfConstant(string $method, mixed $expected): void
-    {
-        self::assertSame($expected, (new ExampleUpgradeWizard())->$method());
-    }
-
-    #[Test]
-    public function updateIsNotNecessary(): void
-    {
-        self::assertFalse((new ExampleUpgradeWizard())->updateNecessary());
-    }
-
-    #[Test]
-    public function executeUpdateReturnsTrue(): void
-    {
-        self::assertTrue((new ExampleUpgradeWizard())->executeUpdate());
     }
 }

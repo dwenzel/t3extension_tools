@@ -63,7 +63,7 @@ The extension follows a modular, trait-based architecture providing reusable com
 - **Configuration as Code**: Plugin registration and configuration through PHP services
 
 ### Console Commands
-- `t3extension-tools:example` - Example command showing usage patterns
+- `t3extension-tools:example` - Example command showing usage patterns (deprecated since 7.1, removed in 8.0)
 - `t3extension-tools:delete-logs` - Schedulable log cleanup command
 
 ## Usage Patterns
