@@ -103,6 +103,15 @@ class DeleteLogsTest extends TestCase
     {
         return [
             'default' => [DirectoryArgument::DEFAULT, self::VAR_PATH . '/log'],
+            'default with trailing slash' => ['var/log/', self::VAR_PATH . '/log'],
+            'var path' => ['var', self::VAR_PATH],
+            'var path with trailing slash' => ['var/', self::VAR_PATH],
+            'subdirectory of var/log' => ['var/log/archive', self::VAR_PATH . '/log/archive'],
+            'other directory below var' => ['var/transient', self::VAR_PATH . '/transient'],
+            'var path with dot segments' => ['var/log/../cache', self::VAR_PATH . '/cache'],
+            'dot segments leaving var' => ['var/../fileadmin', self::PUBLIC_PATH . '/fileadmin'],
+            'relative path starting with var but not var directory' => ['various/logs', self::PUBLIC_PATH . '/various/logs'],
+            'relative path containing var' => ['fileadmin/var/log', self::PUBLIC_PATH . '/fileadmin/var/log'],
             'relative path' => ['fileadmin/logs', self::PUBLIC_PATH . '/fileadmin/logs'],
             'relative path with dot segments' => ['fileadmin/../logs', self::PUBLIC_PATH . '/logs'],
             'absolute path' => ['/srv/logs', '/srv/logs'],

@@ -8,7 +8,9 @@ Version 7.1 contains no breaking changes. It deprecates one of the two trait
 sets for upgrade wizards and moves the remaining traits from
 ``DWenzel\T3extensionTools\Update\`` to
 ``DWenzel\T3extensionTools\Traits\Upgrade\``. It also deprecates the
-example command and the example upgrade wizard.
+example command and the example upgrade wizard. One bugfix changes how the
+command ``t3extension-tools:delete-logs`` resolves relative ``var/``
+directories, see :ref:`upgrade-7-1-delete-logs-var-paths`.
 
 ..  _upgrade-7-1-upgrade-wizard-traits:
 
@@ -208,3 +210,41 @@ extend ``Command`` and use the traits itself, as ``ExampleCommand`` does.
 upgrade wizard, so it does not appear in installations that use this
 extension. It does not trigger ``E_USER_DEPRECATED``. Its docblock shows the
 ``#[UpgradeWizard]`` attribute that a real wizard needs.
+
+..  _upgrade-7-1-delete-logs-var-paths:
+
+``delete-logs``: relative ``var/`` directories
+==============================================
+
+The command ``t3extension-tools:delete-logs`` resolved only the exact
+directory ``var/log`` (the default) against the TYPO3 var path. Any other
+relative directory was resolved against the public path, so ``var/log/archive``
+became :file:`public/var/log/archive` in a Composer installation.
+
+Relative directories starting with ``var/``, and ``var`` itself, are now
+resolved against the TYPO3 var path (``Environment::getVarPath()``). This is
+:file:`var` in a Composer installation and :file:`typo3temp/var` in a legacy
+installation:
+
+..  list-table::
+    :header-rows: 1
+
+    *   - Argument ``directory``
+        - Resolved path (Composer installation)
+
+    *   - ``var/log`` (default) or ``var/log/``
+        - :file:`var/log`
+
+    *   - ``var/log/archive``
+        - :file:`var/log/archive` (before: :file:`public/var/log/archive`)
+
+    *   - ``fileadmin/logs``
+        - :file:`public/fileadmin/logs` (unchanged)
+
+    *   - ``/srv/logs``
+        - :file:`/srv/logs` (unchanged)
+
+All other relative directories are resolved against the public path as
+before, and absolute paths are used as given. The directory must still be an
+allowed path. If you have used a directory below :file:`public/var/`, give its
+absolute path instead.

@@ -54,6 +54,7 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
     protected const DATE_PREFIX_PATTERN = '^[0-9]{4}-[0-9]{2}-[0-9]{2}';
     protected const DATE_FORMAT = 'Y-m-d';
     protected const SECONDS_PER_DAY = 86400;
+    protected const VAR_DIRECTORY = 'var';
 
     protected const ARGUMENTS = [
         AgeArgument::class,
@@ -142,30 +143,25 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
     }
 
     /**
-     * @param InputInterface $input
-     * @return string
+     * Absolute paths are used as given. Relative paths starting with `var/`
+     * (including the default `var/log` and `var` itself) are resolved against
+     * the TYPO3 var path, all other relative paths against the public path.
      */
     protected function determineAbsoluteDirectoryPath(InputInterface $input): string
     {
-        $absDirectoryPath = '';
         $directory = PathUtility::getCanonicalPath(
             (string)$input->getArgument(DirectoryArgument::NAME)
         );
 
-        // default path is `var/log`
-        if ($directory === DirectoryArgument::DEFAULT) {
-            $absDirectoryPath = Environment::getVarPath() . '/log';
-        }
-
-        // allow only public path otherwise
-        if ($directory !== DirectoryArgument::DEFAULT) {
-            $absDirectoryPath = Environment::getPublicPath() . '/' . PathUtility::getCanonicalPath($directory);
-        }
-
         if (PathUtility::isAbsolutePath($directory)) {
-            $absDirectoryPath = $directory;
+            return $directory;
         }
-        return $absDirectoryPath;
+
+        if ($directory === self::VAR_DIRECTORY || str_starts_with($directory, self::VAR_DIRECTORY . '/')) {
+            return Environment::getVarPath() . substr($directory, strlen(self::VAR_DIRECTORY));
+        }
+
+        return Environment::getPublicPath() . '/' . $directory;
     }
 
     /**
