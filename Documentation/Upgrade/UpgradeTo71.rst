@@ -108,7 +108,8 @@ Moved: ``MarkingDoneTrait`` and ``DatabaseConnectionAwareTrait``
 
 These traits have moved from ``DWenzel\T3extensionTools\Update\`` to
 ``DWenzel\T3extensionTools\Traits\Upgrade\``, next to the other upgrade
-wizard traits. Their methods and behaviour are unchanged.
+wizard traits. Their methods and behaviour are unchanged, except that a
+scalar ``TABLE`` constant is now converted to string (see below).
 
 The old names are deprecated and will be removed in 8.0. They keep working in
 7.x and use the new traits. They trigger ``E_USER_DEPRECATED``, so TYPO3
