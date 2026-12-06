@@ -108,6 +108,33 @@ class PluginRegistrationServiceTest extends TestCase
         $subject->registerPlugins();
     }
 
+    /**
+     * Subclasses with their own constructor which do not call
+     * parent::__construct() keep working.
+     */
+    #[Test]
+    public function registerPluginsWorksInSubclassWithoutParentConstructorCall(): void
+    {
+        $plugin = new TypedPlugin('', 'Valid');
+        $registrar = $this->createMock(PluginRegistrar::class);
+        $registrar->expects($this->once())
+            ->method('register')
+            ->with(self::identicalTo($plugin))
+            ->willReturn('testplugins_valid');
+        $subject = new class ([new TypedPlugin('unknown', 'Invalid'), $plugin], $registrar) extends PluginRegistrationService {
+            /**
+             * @param iterable<TypedPlugin> $plugins
+             */
+            public function __construct(iterable $plugins, PluginRegistrar $registrar)
+            {
+                $this->plugins = $plugins;
+                $this->registrar = $registrar;
+            }
+        };
+
+        $subject->registerPlugins();
+    }
+
     protected function createPluginTypeResolver(): PluginTypeResolver
     {
         $typo3Version = self::createStub(Typo3Version::class);

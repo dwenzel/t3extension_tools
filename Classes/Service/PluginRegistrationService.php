@@ -18,7 +18,13 @@ class PluginRegistrationService
     use PluginProcessorTrait;
 
     protected PluginRegistrar $registrar;
-    protected PluginTypeResolver $pluginTypeResolver;
+
+    /**
+     * Not promoted and nullable: subclasses with their own constructor
+     * which do not call parent::__construct() keep working.
+     */
+    protected ?LoggerInterface $logger = null;
+    protected ?PluginTypeResolver $pluginTypeResolver = null;
 
     /**
      * @param iterable<PluginRegistrationInterface|class-string> $plugins
@@ -26,11 +32,12 @@ class PluginRegistrationService
     public function __construct(
         protected iterable $plugins,
         ?PluginRegistrar $registrar = null,
-        protected ?LoggerInterface $logger = null,
+        ?LoggerInterface $logger = null,
         ?PluginTypeResolver $pluginTypeResolver = null,
     ) {
         $this->registrar = $registrar ?? new PluginRegistrar();
-        $this->pluginTypeResolver = $pluginTypeResolver ?? new PluginTypeResolver();
+        $this->logger = $logger;
+        $this->pluginTypeResolver = $pluginTypeResolver;
     }
 
     /**
@@ -47,7 +54,7 @@ class PluginRegistrationService
             $this->plugins,
             function (PluginRegistrationInterface $plugin): void {
                 try {
-                    $this->pluginTypeResolver->resolvePluginType($plugin);
+                    $this->getPluginTypeResolver()->resolvePluginType($plugin);
                 } catch (InvalidConfigurationException $exception) {
                     $this->logger?->error(
                         'Plugin is not registered. ' . $exception->getMessage(),
@@ -59,5 +66,10 @@ class PluginRegistrationService
             },
             PluginRegistrationInterface::class
         );
+    }
+
+    private function getPluginTypeResolver(): PluginTypeResolver
+    {
+        return $this->pluginTypeResolver ??= new PluginTypeResolver();
     }
 }

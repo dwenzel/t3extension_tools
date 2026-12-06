@@ -35,17 +35,23 @@ class PluginConfigurationService
 {
     use PluginProcessorTrait;
 
-    protected PluginTypeResolver $pluginTypeResolver;
+    /**
+     * Not promoted and nullable: subclasses with their own constructor
+     * which do not call parent::__construct() keep working.
+     */
+    protected ?LoggerInterface $logger = null;
+    protected ?PluginTypeResolver $pluginTypeResolver = null;
 
     /**
      * @param iterable<PluginConfigurationInterface> $plugins
      */
     public function __construct(
         protected iterable $plugins,
-        protected ?LoggerInterface $logger = null,
+        ?LoggerInterface $logger = null,
         ?PluginTypeResolver $pluginTypeResolver = null,
     ) {
-        $this->pluginTypeResolver = $pluginTypeResolver ?? new PluginTypeResolver();
+        $this->logger = $logger;
+        $this->pluginTypeResolver = $pluginTypeResolver;
     }
 
     /**
@@ -64,7 +70,7 @@ class PluginConfigurationService
             $this->plugins,
             function (PluginConfigurationInterface $plugin): void {
                 try {
-                    $pluginType = $this->pluginTypeResolver->resolvePluginType($plugin);
+                    $pluginType = $this->getPluginTypeResolver()->resolvePluginType($plugin);
                 } catch (InvalidConfigurationException $exception) {
                     $this->logger?->error(
                         'Plugin is not configured. ' . $exception->getMessage(),
@@ -82,5 +88,10 @@ class PluginConfigurationService
             },
             PluginConfigurationInterface::class
         );
+    }
+
+    private function getPluginTypeResolver(): PluginTypeResolver
+    {
+        return $this->pluginTypeResolver ??= new PluginTypeResolver();
     }
 }

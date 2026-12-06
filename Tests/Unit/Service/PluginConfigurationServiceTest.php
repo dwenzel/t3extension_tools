@@ -102,6 +102,28 @@ class PluginConfigurationServiceTest extends TestCase
         self::assertSame(['Typed'], $this->getConfiguredPluginNames());
     }
 
+    /**
+     * Subclasses with their own constructor which do not call
+     * parent::__construct() keep working.
+     */
+    #[Test]
+    public function configurePluginsWorksInSubclassWithoutParentConstructorCall(): void
+    {
+        $subject = new class ([new TypedPlugin('unknown', 'Invalid'), new TypedPlugin('', 'Valid')]) extends PluginConfigurationService {
+            /**
+             * @param iterable<TypedPlugin> $plugins
+             */
+            public function __construct(iterable $plugins)
+            {
+                $this->plugins = $plugins;
+            }
+        };
+
+        $subject->configurePlugins();
+
+        self::assertSame(['Valid'], $this->getConfiguredPluginNames());
+    }
+
     protected function createPluginTypeResolver(): PluginTypeResolver
     {
         $typo3Version = self::createStub(Typo3Version::class);
