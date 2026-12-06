@@ -135,10 +135,58 @@ class PluginRegistrationServiceTest extends TestCase
         $subject->registerPlugins();
     }
 
-    protected function createPluginTypeResolver(): PluginTypeResolver
+    /**
+     * TYPO3 13 would not show the FlexForm of a "list_type" plugin. The
+     * plugin is registered without it.
+     */
+    #[Test]
+    public function registerPluginsRegistersListTypePluginAndLogsWarningIfFlexFormIsIgnored(): void
+    {
+        $plugin = new TypedPlugin('list_type', 'Typed', 'FILE:EXT:test_plugins/Configuration/FlexForms/List.xml');
+        $registrar = $this->createMock(PluginRegistrar::class);
+        $registrar->expects($this->once())->method('ignoresFlexForm')->with(self::identicalTo($plugin))->willReturn(true);
+        $registrar->expects($this->once())
+            ->method('register')
+            ->with(self::identicalTo($plugin))
+            ->willReturn('testplugins_typed');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('error');
+        $logger->expects($this->once())
+            ->method('warning')
+            ->with(
+                sprintf(
+                    'FlexForm of plugin %s is ignored. FlexForms need content element (CType) plugins, the plugin type is "list_type".',
+                    TypedPlugin::class
+                ),
+                ['plugin' => TypedPlugin::class]
+            );
+        $subject = new PluginRegistrationService([$plugin], $registrar, $logger, $this->createPluginTypeResolver(13));
+
+        $subject->registerPlugins();
+    }
+
+    #[Test]
+    public function registerPluginsLogsNoWarningIfFlexFormIsNotIgnored(): void
+    {
+        $registrar = $this->createMock(PluginRegistrar::class);
+        $registrar->method('ignoresFlexForm')->willReturn(false);
+        $registrar->expects($this->once())->method('register')->willReturn('testplugins_typed');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('warning');
+        $subject = new PluginRegistrationService(
+            [new TypedPlugin('CType', 'Typed', 'FILE:EXT:test_plugins/Configuration/FlexForms/List.xml')],
+            $registrar,
+            $logger,
+            $this->createPluginTypeResolver()
+        );
+
+        $subject->registerPlugins();
+    }
+
+    protected function createPluginTypeResolver(int $majorVersion = 14): PluginTypeResolver
     {
         $typo3Version = self::createStub(Typo3Version::class);
-        $typo3Version->method('getMajorVersion')->willReturn(14);
+        $typo3Version->method('getMajorVersion')->willReturn($majorVersion);
 
         return new PluginTypeResolver($typo3Version);
     }

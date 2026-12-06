@@ -36,11 +36,37 @@ class PluginRegistrar
     public const FLEX_FORM_TAB = '--div--;Configuration,pi_flexform,';
 
     /**
+     * Warning logged by the callers if the FlexForm is ignored,
+     * %s: the plugin (class or file)
+     */
+    public const MESSAGE_FLEX_FORM_IGNORED = 'FlexForm of %s is ignored. FlexForms need content element (CType) plugins, the plugin type is "list_type".';
+
+    /**
+     * Plugin subtype "list_type", deprecated in TYPO3 13, removed in TYPO3 14
+     */
+    protected const PLUGIN_TYPE_LIST = 'list_type';
+
+    /**
+     * Not promoted and nullable: subclasses with their own constructor
+     * which do not call parent::__construct() keep working.
+     */
+    private ?Typo3Version $typo3Version = null;
+
+    public function __construct(?Typo3Version $typo3Version = null)
+    {
+        $this->typo3Version = $typo3Version;
+    }
+
+    /**
+     * TYPO3 13: the FlexForm of a "list_type" plugin is not registered, as
+     * TYPO3 would not show it (see ignoresFlexForm()). The plugin itself is
+     * registered. The callers log a warning.
+     *
      * @return string The plugin signature (CType value)
      */
     public function register(PluginRegistrationInterface $plugin): string
     {
-        $flexForm = $plugin->getFlexForm();
+        $flexForm = $this->ignoresFlexForm($plugin) ? '' : $plugin->getFlexForm();
         $arguments = [
             $plugin->getExtensionName(),
             $plugin->getPluginName(),
@@ -64,8 +90,23 @@ class PluginRegistrar
         return $signature;
     }
 
+    /**
+     * TYPO3 13 shows a FlexForm only for the record type the registration
+     * adds it to, which is the CType of a content element plugin. A
+     * "list_type" plugin uses the record type "list", so its FlexForm would
+     * not be shown. There is no registration path for the deprecated type:
+     * FlexForms need content element (CType) plugins.
+     * TYPO3 14 does not support "list_type" plugins at all.
+     */
+    public function ignoresFlexForm(PluginRegistrationInterface $plugin): bool
+    {
+        return !$this->isFlexFormHandledByCore()
+            && $plugin->getPluginType() === self::PLUGIN_TYPE_LIST
+            && $plugin->getFlexForm() !== '';
+    }
+
     protected function isFlexFormHandledByCore(): bool
     {
-        return (new Typo3Version())->getMajorVersion() >= 14;
+        return ($this->typo3Version ?? new Typo3Version())->getMajorVersion() >= 14;
     }
 }

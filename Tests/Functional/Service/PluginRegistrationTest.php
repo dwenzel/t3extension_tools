@@ -6,6 +6,7 @@ namespace DWenzel\T3extensionTools\Tests\Functional\Service;
 
 use DWenzel\T3extensionTools\TestPlugins\Controller\ListController;
 use DWenzel\T3extensionTools\TestPlugins\Plugin\PhpInvalidTypePlugin;
+use DWenzel\T3extensionTools\TestPlugins\Plugin\PhpListTypeFlexFormPlugin;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Core\Environment;
@@ -88,17 +89,23 @@ class PluginRegistrationTest extends FunctionalTestCase
 
     /**
      * MissingName.yaml (no plugin name), InvalidType.yaml (unsupported
-     * MissingName.yaml (no plugin name), InvalidType.yaml (unsupported
      * plugin type), ZeroName.yaml and ZeroExtensionName.yaml (names TYPO3
      * treats as empty), ActionList.yaml (actions without controller class)
      * and the class PhpInvalidTypePlugin (unsupported plugin type) are
-     * skipped without breaking the boot.
+     * skipped without breaking the boot. The "list_type" plugins
+     * PhpListTypeFlexForm and ListTypeFlexForm are configured in TYPO3 13
+     * and skipped in TYPO3 14 (unsupported plugin type).
      */
     #[Test]
     public function invalidPluginsAreNotConfigured(): void
     {
+        $expected = ['PhpList', 'PhpEmptyType', 'YamlList'];
+        if ((new Typo3Version())->getMajorVersion() < 14) {
+            $expected = [...$expected, 'PhpListTypeFlexForm', 'ListTypeFlexForm'];
+        }
+
         self::assertEqualsCanonicalizing(
-            ['PhpList', 'PhpEmptyType', 'YamlList'],
+            $expected,
             array_keys($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['extbase']['extensions']['TestPlugins']['plugins'])
         );
     }
@@ -125,10 +132,7 @@ class PluginRegistrationTest extends FunctionalTestCase
     #[Test]
     public function errorIsLoggedForPhpPluginWithInvalidType(): void
     {
-        $log = '';
-        foreach (glob(Environment::getVarPath() . '/log/*.log') ?: [] as $file) {
-            $log .= (string)file_get_contents($file);
-        }
+        $log = $this->getLogContent();
 
         self::assertStringContainsString(
             sprintf('Plugin is not configured. Plugin type "unknown" of %s is not supported.', PhpInvalidTypePlugin::class),
@@ -138,6 +142,78 @@ class PluginRegistrationTest extends FunctionalTestCase
             sprintf('Plugin is not registered. Plugin type "unknown" of %s is not supported.', PhpInvalidTypePlugin::class),
             $log
         );
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function listTypePluginWithFlexFormDataProvider(): array
+    {
+        return [
+            'PHP class' => ['PhpListTypeFlexForm', 'testplugins_phplisttypeflexform'],
+            'YAML file' => ['ListTypeFlexForm', 'testplugins_listtypeflexform'],
+        ];
+    }
+
+    /**
+     * TYPO3 13 would not show the FlexForm of a "list_type" plugin. The
+     * plugin keeps working, only its FlexForm is not registered. TYPO3 14
+     * does not support "list_type" at all.
+     */
+    #[Test]
+    #[DataProvider('listTypePluginWithFlexFormDataProvider')]
+    public function listTypePluginWithFlexFormIsRegisteredWithoutFlexForm(string $pluginName, string $signature): void
+    {
+        $plugins = $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['extbase']['extensions']['TestPlugins']['plugins'];
+        if ((new Typo3Version())->getMajorVersion() >= 14) {
+            self::assertArrayNotHasKey($pluginName, $plugins);
+            self::assertNull($this->findContentTypeItem($signature));
+            self::assertArrayNotHasKey($signature, $GLOBALS['TCA']['tt_content']['types']);
+            return;
+        }
+
+        self::assertSame('list_type', $plugins[$pluginName]['pluginType'] ?? null);
+        self::assertContains(
+            $signature,
+            array_column($GLOBALS['TCA']['tt_content']['columns']['list_type']['config']['items'] ?? [], 'value'),
+            'no list_type item ' . $signature
+        );
+        self::assertArrayNotHasKey('*,' . $signature, $GLOBALS['TCA']['tt_content']['columns']['pi_flexform']['config']['ds'] ?? []);
+        self::assertArrayNotHasKey($signature . ',list', $GLOBALS['TCA']['tt_content']['columns']['pi_flexform']['config']['ds'] ?? []);
+        self::assertArrayNotHasKey($signature, $GLOBALS['TCA']['tt_content']['types']);
+    }
+
+    #[Test]
+    public function warningIsLoggedForPhpPluginWithListTypeAndFlexForm(): void
+    {
+        $expected = sprintf(
+            'FlexForm of plugin %s is ignored. FlexForms need content element (CType) plugins, the plugin type is "list_type".',
+            PhpListTypeFlexFormPlugin::class
+        );
+        if ((new Typo3Version())->getMajorVersion() >= 14) {
+            $expected = sprintf(
+                'Plugin is not registered. Plugin type "list_type" of %s is not supported.',
+                PhpListTypeFlexFormPlugin::class
+            );
+        }
+
+        self::assertStringContainsString($expected, $this->getLogContent());
+    }
+
+    /**
+     * Messages of exceptions while parsing are logged JSON encoded
+     */
+    #[Test]
+    public function warningIsLoggedForYamlFileWithListTypeAndFlexForm(): void
+    {
+        $pattern = '#\[WARNING\][^\n]*FlexForm of plugin file [^ ]*/ListTypeFlexForm\.yaml is ignored\. '
+            . 'FlexForms need content element \(CType\) plugins, the plugin type is "list_type"\.#';
+        if ((new Typo3Version())->getMajorVersion() >= 14) {
+            $pattern = '#' . preg_quote(substr((string)json_encode('"plugin.type" "list_type" is not supported in '), 1, -1), '#')
+                . '[^"]*/ListTypeFlexForm\.yaml#';
+        }
+
+        self::assertMatchesRegularExpression($pattern, $this->getLogContent());
     }
 
     /**
@@ -156,6 +232,16 @@ class PluginRegistrationTest extends FunctionalTestCase
             'CType',
             $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['extbase']['extensions']['TestPlugins']['plugins']['PhpEmptyType']['pluginType'] ?? null
         );
+    }
+
+    protected function getLogContent(): string
+    {
+        $log = '';
+        foreach (glob(Environment::getVarPath() . '/log/*.log') ?: [] as $file) {
+            $log .= (string)file_get_contents($file);
+        }
+
+        return $log;
     }
 
     /**
