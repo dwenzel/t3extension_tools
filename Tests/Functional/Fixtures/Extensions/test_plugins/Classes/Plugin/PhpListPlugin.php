@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// Example in Documentation/Developer/PluginClasses.rst, checked by
+// DocumentationExamplesTest: keep both in sync.
+
 namespace DWenzel\T3extensionTools\TestPlugins\Plugin;
 
 use DWenzel\T3extensionTools\Configuration\PluginConfigurationTrait;

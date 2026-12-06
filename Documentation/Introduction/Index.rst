@@ -4,57 +4,35 @@
 Introduction
 ============
 
-A comprehensive toolkit for TYPO3 CMS extension development, providing reusable
-components, interfaces, and development tools to streamline extension creation
-and maintenance.
+This extension provides reusable components for TYPO3 CMS extensions. It is
+installed as a dependency of the extensions that use it.
 
 ..  _introduction-features:
 
 Features
 ========
 
-Core Components
----------------
+*   **Plugins**: configure and register plugins from YAML files in
+    :file:`Configuration/Plugins` or from PHP classes, see
+    :ref:`configuration`.
+*   **Console commands**: argument and option classes and traits that
+    configure a command from them, see :ref:`developer-commands`.
+*   **SQL files**: a trait that executes an SQL file through Doctrine DBAL,
+    see :ref:`developer-execute-sql`.
+*   **Upgrade wizards**: traits for the ``UpgradeWizardInterface`` of TYPO3,
+    see :ref:`developer-upgrade-wizards`.
+*   **Log cleanup**: the schedulable command
+    ``t3extension-tools:delete-logs``, see :ref:`commands-delete-logs`.
 
-*   **Plugin Registration**: Automated plugin configuration and registration
-    services
-*   **Console Commands**: Extensible command framework with modular
-    argument/option handling
-*   **Configuration Management**: Interfaces and services for extension
-    configuration
-*   **Upgrade Wizards**: Traits for TYPO3 version migration support
-*   **Icon Registration**: Utilities for bitmap and SVG icon registration
-    (deprecated since 6.2, use :file:`Configuration/Icons.php`)
+Deprecated parts that are still available in 7.x:
 
-Development Tools
------------------
+*   Icon registration with ``ExtensionConfiguration::registerIcons()``
+    (deprecated since 6.2), register icons in
+    :file:`Configuration/Icons.php` instead.
+*   The example command ``t3extension-tools:example`` and the class
+    ``ExampleUpgradeWizard`` (deprecated since 7.1), see
+    :ref:`upgrade-7-1-examples`.
 
-*   **Code Quality**: Comprehensive linting and formatting tools
-    (PHP-CS-Fixer, PHPStan, Rector)
-*   **Testing**: PHPUnit integration with TYPO3 Testing Framework
-*   **Documentation**: Automated code analysis and interface documentation
-*   **Standards Compliance**: TYPO3 coding standards enforcement
-
-..  _introduction-architecture:
-
-Architecture
-============
-
-Interface-Trait Pattern
------------------------
-
-Each major feature provides both an interface and a corresponding trait
-implementation, allowing for flexible integration while maintaining strict
-contracts. See :ref:`Interfaces and traits <developer>`.
-
-Service Layer
--------------
-
-Core functionality is exposed through dependency injection services, making it
-easy to extend and customize behavior.
-
-Modular Design
---------------
-
-Components are designed to be used independently or together, providing
-maximum flexibility for different use cases.
+The supported TYPO3 and PHP versions are listed in
+:ref:`installation-requirements`. How to work on the extension itself is
+described in :ref:`contributing`.

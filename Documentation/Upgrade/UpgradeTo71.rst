@@ -244,12 +244,11 @@ and will be removed in 8.0. They keep working in 7.x.
 
     *   - ``ExampleCommand`` (console command ``t3extension-tools:example``)
         - A command of your own that uses ``ExecuteSqlTrait`` and the other
-          command traits, see :ref:`Interfaces and traits
-          <developer-command-system>`
+          command traits, see :ref:`developer-execute-sql`
 
     *   - ``ExampleUpgradeWizard``
         - An upgrade wizard of your own that uses ``UpgradeWizardTrait``, see
-          the example in :ref:`upgrade-7-1-describable-trait`
+          :ref:`developer-upgrade-wizards`
 
 ..  _upgrade-7-1-example-command:
 

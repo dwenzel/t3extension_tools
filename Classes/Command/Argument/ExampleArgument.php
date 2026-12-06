@@ -23,6 +23,10 @@ use Symfony\Component\Console\Input\InputArgument;
  * GNU General Public License for more details.
  * This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
+
+/**
+ * Argument of the deprecated ExampleCommand.
+ */
 class ExampleArgument implements InputArgumentInterface
 {
     use InputArgumentTrait;

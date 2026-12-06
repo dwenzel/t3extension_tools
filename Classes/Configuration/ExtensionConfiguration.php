@@ -50,7 +50,8 @@ class ExtensionConfiguration
     protected const SVG_ICONS_TO_REGISTER = [];
 
     /**
-     * TsConfig files to register with registerPageTSConfigFile IconRegistry
+     * TsConfig files to register with
+     * ExtensionManagementUtility::registerPageTSConfigFile()
      * [
      *  <pathToTsConfigFile> => <label>
      * ]

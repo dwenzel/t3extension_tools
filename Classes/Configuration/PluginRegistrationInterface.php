@@ -28,7 +28,9 @@ interface PluginRegistrationInterface extends PluginConfigurationInterface
     public function getPluginIcon(): string;
 
     /**
-     * Get the flex form configuration
+     * Get the FlexForm data structure, e.g.
+     * 'FILE:EXT:my_extension/Configuration/FlexForms/MyPlugin.xml',
+     * or an empty string for none
      */
     public function getFlexForm(): string;
 

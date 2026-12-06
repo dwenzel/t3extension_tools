@@ -68,9 +68,9 @@ trait DescribableTrait
     }
 
     /**
-     * Returns the wizard's prerequisites.
-     * I.e. an array of wizard class names to be
-     * executed beforehand
+     * Returns the wizard's prerequisites:
+     * class names of prerequisites (PrerequisiteInterface), e.g.
+     * DatabaseUpdatedPrerequisite::class, from the constant PREREQUISITES
      *
      * @return string[]
      */

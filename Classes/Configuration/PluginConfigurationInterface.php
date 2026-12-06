@@ -32,8 +32,10 @@ interface PluginConfigurationInterface
     public function getPluginName(): string;
 
     /**
-     * Get the group of the plugin to register
-     * default is 'ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT'
+     * Get the type of the plugin:
+     * ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT ('CType') or an empty
+     * string, which means 'CType' as well. 'list_type' is deprecated in
+     * TYPO3 13 and rejected in TYPO3 14, see PluginTypeResolver.
      * @return string
      */
     public function getPluginType(): string;
@@ -70,8 +72,7 @@ interface PluginConfigurationInterface
     public function getNonCacheableControllerActions(): array;
 
     /**
-     * Get a key for registration in the form of
-     * <extensionName>
+     * Get the extension name in UpperCamelCase, e.g. 'MyExtension'
      *
      * @return string
      */

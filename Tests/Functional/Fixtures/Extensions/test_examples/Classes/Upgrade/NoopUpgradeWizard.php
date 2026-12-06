@@ -10,6 +10,9 @@ declare(strict_types=1);
  * of the License, or any later version (GPL-2.0-or-later).
  */
 
+// Example in Documentation/Developer/UpgradeWizards.rst, checked by
+// DocumentationExamplesTest: keep both in sync.
+
 namespace DWenzel\T3extensionTools\TestExamples\Upgrade;
 
 use DWenzel\T3extensionTools\Traits\Upgrade\UpgradeWizardTrait;

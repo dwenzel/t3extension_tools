@@ -30,7 +30,11 @@ The supported TYPO3 and PHP versions are listed in
 The tests are in :file:`Tests/Unit/` and :file:`Tests/Functional/`, the
 PHPUnit configurations in :file:`Tests/Build/UnitTests.xml` and
 :file:`Tests/Build/FunctionalTests.xml`. The functional tests use the fixture
-extension :file:`Tests/Functional/Fixtures/Extensions/test_plugins/`.
+extensions in :file:`Tests/Functional/Fixtures/Extensions/`: ``test_plugins``
+for plugins, ``test_examples`` for the command and upgrade wizard traits.
+The examples of the :ref:`developer guide <developer>` are copied from these
+fixtures; ``DocumentationExamplesTest`` fails if an example differs from its
+fixture file.
 
 ..  _development-running-the-tests:
 

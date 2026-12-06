@@ -32,7 +32,7 @@ Run them with the TYPO3 command line, e.g.:
 The changes of ``t3extension-tools:delete-logs`` in 7.0 are described in
 :ref:`Upgrade from 6.x to 7.x <upgrade-7-delete-logs>`. How to write your own
 commands with the argument and option classes is described in
-:ref:`Interfaces and traits <developer-command-system>`.
+:ref:`developer-commands`.
 
 Site administrators find the arguments, scheduler setup and examples of
 ``t3extension-tools:delete-logs`` in :ref:`commands-delete-logs`.

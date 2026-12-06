@@ -56,7 +56,7 @@ class PluginConfigurationService
 
     /**
      * Configure all plugins
-     * This method is called in EXT:t3extension-tools/ext_localconf.php
+     * This method is called in EXT:t3extension_tools/ext_localconf.php
      * You must not call it in your extension
      *
      * For each plugin a class implementing the PluginConfigurationInterface must exist.

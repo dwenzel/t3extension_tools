@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace DWenzel\T3extensionTools\Command;
 
 use DWenzel\T3extensionTools\Command\Argument\InputArgumentInterface;
-use DWenzel\T3extensionTools\Traits\Command\Argument\InputArgumentTrait;
+use DWenzel\T3extensionTools\Traits\Command\ArgumentAwareTrait;
 
 /***************************************************************
  *  Copyright notice
@@ -26,12 +26,11 @@ use DWenzel\T3extensionTools\Traits\Command\Argument\InputArgumentTrait;
 interface ArgumentAwareInterface
 {
     /**
-     * Returns an array of items implementing InputArgumentInterface
-     * Those are used to describe command options.
+     * Returns the class names of the arguments, classes implementing
+     * InputArgumentInterface. ConfigureTrait adds them to the command.
      *
      * @return array<string>
-     * @see ExampleCommand for usage
-     * @see InputArgumentTrait for implementation
+     * @see ArgumentAwareTrait for implementation
      */
     public function getArguments(): array;
 }

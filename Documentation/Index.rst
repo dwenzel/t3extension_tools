@@ -36,7 +36,7 @@ and feature requests in the
 
     ..  card:: :ref:`Introduction <introduction>`
 
-        Features and architecture of the extension.
+        What the extension provides.
 
     ..  card:: :ref:`Installation <installation>`
 
@@ -52,7 +52,7 @@ and feature requests in the
 
     ..  card:: :ref:`Developer <developer>`
 
-        Interfaces and traits for your own extension.
+        Use the interfaces and traits in your own extension.
 
     ..  card:: :ref:`Upgrade <upgrade>`
 

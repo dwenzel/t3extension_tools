@@ -26,11 +26,10 @@ use DWenzel\T3extensionTools\Traits\Command\OptionAwareTrait;
 interface OptionAwareInterface
 {
     /**
-     * Returns an array of items implementing InputOptionInterface
-     * Those are used to describe command options.
+     * Returns the class names of the options, classes implementing
+     * InputOptionInterface. ConfigureTrait adds them to the command.
      *
      * @return array<string>
-     * @see ExampleCommand for usage
      * @see OptionAwareTrait for implementation
      */
     public function getOptions(): array;

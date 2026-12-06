@@ -294,9 +294,9 @@ registration tag alone does not configure the plugin for the frontend:
           - name: 't3extensionTools.pluginConfiguration'
           - name: 't3extensionTools.pluginRegistration'
 
-The functional test ``Tests/Functional/Service/PluginRegistrationTest.php``
-covers this pattern with the fixture extension ``test_plugins``
-(``Tests/Functional/Fixtures/Extensions/test_plugins/``).
+How the services collect and process the tagged classes is described in
+:ref:`developer-plugin-classes`, with an example from the fixture extension
+``test_plugins`` that the functional tests use.
 
 ..  _configuration-php-plugins-benefits:
 

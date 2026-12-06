@@ -13,3 +13,9 @@ services:
         command: 'test-examples:execute-sql'
         description: 'Execute the SQL file of the fixture extension'
         schedulable: false
+
+  DWenzel\T3extensionTools\TestExamples\Command\GreetCommand:
+    tags:
+      - name: 'console.command'
+        command: 'test-examples:greet'
+        schedulable: false
