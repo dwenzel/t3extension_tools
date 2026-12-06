@@ -62,8 +62,9 @@ class DeleteLogsDefinitionTest extends TestCase
     {
         $help = (new DeleteLogs())->getHelp();
 
-        foreach ([AgeArgument::NAME, DirectoryArgument::NAME, FilePatternArgument::NAME, 'Exit codes'] as $expected) {
-            self::assertStringContainsString($expected, $help);
+        foreach ([AgeArgument::NAME, DirectoryArgument::NAME, FilePatternArgument::NAME] as $name) {
+            self::assertStringContainsString('"' . $name . '"', $help);
         }
+        self::assertStringContainsString('Exit codes', $help);
     }
 }
