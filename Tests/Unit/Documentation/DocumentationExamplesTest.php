@@ -33,14 +33,19 @@ use PHPUnit\Framework\TestCase;
 class DocumentationExamplesTest extends TestCase
 {
     private const ROOT = __DIR__ . '/../../../';
-    private const MARKER = '/^\.\.  example-source: (\S+)\s*$/';
-    private const CODE_BLOCK = '/^\.\.  code-block::/';
+    private const MARKER_TEXT = 'example-source:';
+    private const MARKER = '/^( *)\.\. {1,2}example-source: (\S+)\s*$/';
+    private const CODE_BLOCK = '/^\.\. {1,2}code-block::/';
     private const DIRECTIVE_OPTION = '/^    :[\w-]+:/';
     private const INDENT = '    ';
     private const INDENTATIONS = ['', '  ', '    '];
 
     /**
-     * @return array<string, array{string, string}>
+     * Each line containing "example-source:" is one data set. A line that
+     * is not a valid marker, or a marker without a code-block, yields an
+     * error, so that no example is skipped unnoticed.
+     *
+     * @return array<string, array{?string, ?string, ?string}> source path, example, error
      */
     public static function exampleDataProvider(): array
     {
@@ -51,12 +56,23 @@ class DocumentationExamplesTest extends TestCase
                 continue;
             }
             $lines = file($file->getPathname(), FILE_IGNORE_NEW_LINES);
-            self::assertIsArray($lines);
+            if ($lines === false) {
+                continue;
+            }
             $documentPath = substr($file->getPathname(), strlen(self::ROOT));
             foreach ($lines as $number => $line) {
-                if (preg_match(self::MARKER, $line, $matches) === 1) {
-                    $label = sprintf('%s:%d', $documentPath, $number + 1);
-                    $examples[$label] = [$matches[1], self::extractCodeBlock($lines, $number, $label)];
+                if (!str_contains($line, self::MARKER_TEXT)) {
+                    continue;
+                }
+                $label = sprintf('%s:%d', $documentPath, $number + 1);
+                if (preg_match(self::MARKER, $line, $matches) !== 1) {
+                    $examples[$label] = [null, null, 'invalid marker, expected "..  example-source: <path>"'];
+                    continue;
+                }
+                try {
+                    $examples[$label] = [$matches[2], self::extractCodeBlock($lines, $number, $matches[1]), null];
+                } catch (\UnexpectedValueException $exception) {
+                    $examples[$label] = [$matches[2], null, $exception->getMessage()];
                 }
             }
         }
@@ -67,8 +83,11 @@ class DocumentationExamplesTest extends TestCase
 
     #[Test]
     #[DataProvider('exampleDataProvider')]
-    public function exampleIsPartOfSourceFile(string $sourcePath, string $example): void
+    public function exampleIsPartOfSourceFile(?string $sourcePath, ?string $example, ?string $error): void
     {
+        self::assertNull($error, (string)$error);
+        self::assertIsString($sourcePath);
+        self::assertIsString($example);
         $source = self::ROOT . $sourcePath;
         self::assertFileExists($source);
         $content = (string)file_get_contents($source);
@@ -86,36 +105,49 @@ class DocumentationExamplesTest extends TestCase
 
     /**
      * Returns the content of the code-block after the marker in line
-     * $markerLine, without indentation.
+     * $markerLine, without the indentation of the marker and of the block.
      *
      * @param list<string> $lines
+     * @throws \UnexpectedValueException
      */
-    private static function extractCodeBlock(array $lines, int $markerLine, string $label): string
+    private static function extractCodeBlock(array $lines, int $markerLine, string $markerIndent): string
     {
+        $unindented = static function (?string $line) use ($markerIndent): ?string {
+            if ($line === null || !str_starts_with($line, $markerIndent)) {
+                return null;
+            }
+            return substr($line, strlen($markerIndent));
+        };
+
         $position = $markerLine + 1;
         while (($lines[$position] ?? null) === '') {
             $position++;
         }
-        self::assertMatchesRegularExpression(
-            self::CODE_BLOCK,
-            $lines[$position] ?? '',
-            $label . ': no code-block after the marker'
-        );
+        if (preg_match(self::CODE_BLOCK, (string)$unindented($lines[$position] ?? null)) !== 1) {
+            throw new \UnexpectedValueException('no code-block after the marker', 1796515301);
+        }
         $position++;
-        while (preg_match(self::DIRECTIVE_OPTION, $lines[$position] ?? '') === 1) {
+        while (preg_match(self::DIRECTIVE_OPTION, (string)$unindented($lines[$position] ?? null)) === 1) {
             $position++;
         }
 
         $code = [];
         for ($count = count($lines); $position < $count; $position++) {
             $line = $lines[$position];
-            if ($line !== '' && !str_starts_with($line, self::INDENT)) {
+            if ($line === '') {
+                $code[] = '';
+                continue;
+            }
+            $content = $unindented($line);
+            if ($content === null || !str_starts_with($content, self::INDENT)) {
                 break;
             }
-            $code[] = substr($line, strlen(self::INDENT));
+            $code[] = substr($content, strlen(self::INDENT));
         }
         $example = trim(implode("\n", $code), "\n");
-        self::assertNotSame('', $example, $label . ': empty code-block');
+        if ($example === '') {
+            throw new \UnexpectedValueException('empty code-block', 1796515302);
+        }
 
         return $example;
     }
