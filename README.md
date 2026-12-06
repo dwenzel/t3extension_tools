@@ -46,49 +46,116 @@ composer test
 composer sca:php
 ```
 
-### 2. Plugin Registration Example
+### 2. Plugin Configuration Example
 
 ```php
 <?php
+
+namespace MyVendor\MyExtension\Configuration;
+
 use DWenzel\T3extensionTools\Configuration\PluginConfigurationInterface;
 use DWenzel\T3extensionTools\Configuration\PluginConfigurationTrait;
+use MyVendor\MyExtension\Controller\MyController;
+use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 class MyPluginConfiguration implements PluginConfigurationInterface
 {
     use PluginConfigurationTrait;
 
-    public function getPluginName(): string
-    {
-        return 'MyPlugin';
-    }
-
-    public function getControllerActions(): array
-    {
-        return [
-            'MyController' => 'list,show'
-        ];
-    }
+    // The trait reads these properties, all of them must be set
+    protected string $extensionName = 'MyExtension';
+    protected string $pluginName = 'MyPlugin';
+    protected string $pluginType = ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT;
+    protected array $controllerActions = [
+        MyController::class => 'list,show',
+    ];
+    protected array $nonCacheableControllerActions = [];
 }
 ```
 
+Tag the class in `Configuration/Services.yaml` of your extension, so that the
+`PluginConfigurationService` finds it:
+
+```yaml
+services:
+  MyVendor\MyExtension\Configuration\MyPluginConfiguration:
+    tags:
+      - name: 't3extensionTools.pluginConfiguration'
+```
+
+A class that also registers the plugin in the backend implements
+`PluginRegistrationInterface` and gets both tags
+(`t3extensionTools.pluginConfiguration` and `t3extensionTools.pluginRegistration`),
+see [Class-Based Plugin Configuration](Documentation/Configuration/PhpPlugins.rst).
+
 ### 3. Console Command Example
+
+`ConfigureTrait::configure()` sets description and help from the constants
+`MESSAGE_DESCRIPTION_COMMAND` and `MESSAGE_HELP_COMMAND` and adds the arguments
+returned by `getArguments()` (and the options returned by `getOptions()` for an
+`OptionAwareInterface`). `ArgumentAwareTrait::getArguments()` returns the
+static property `$argumentsToConfigure`.
 
 ```php
 <?php
+
+namespace MyVendor\MyExtension\Command\Argument;
+
+use DWenzel\T3extensionTools\Command\Argument\InputArgumentInterface;
+use DWenzel\T3extensionTools\Traits\Command\Argument\InputArgumentTrait;
+use Symfony\Component\Console\Input\InputArgument;
+
+class NameArgument implements InputArgumentInterface
+{
+    use InputArgumentTrait;
+
+    public const NAME = 'name';
+    public const DESCRIPTION = 'Name to greet';
+    public const MODE = InputArgument::REQUIRED;
+    public const DEFAULT = null;
+}
+```
+
+```php
+<?php
+
+namespace MyVendor\MyExtension\Command;
+
 use DWenzel\T3extensionTools\Command\ArgumentAwareInterface;
 use DWenzel\T3extensionTools\Traits\Command\ArgumentAwareTrait;
+use DWenzel\T3extensionTools\Traits\Command\ConfigureTrait;
+use MyVendor\MyExtension\Command\Argument\NameArgument;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 
 class MyCommand extends Command implements ArgumentAwareInterface
 {
     use ArgumentAwareTrait;
+    use ConfigureTrait;
 
-    protected function configure(): void
+    public const MESSAGE_DESCRIPTION_COMMAND = 'Greets someone';
+    public const MESSAGE_HELP_COMMAND = 'Prints a greeting for the given name';
+
+    protected static array $argumentsToConfigure = [
+        NameArgument::class,
+    ];
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->setDescription('My custom command');
-        $this->configureArguments();
+        $output->writeln('Hello ' . $input->getArgument(NameArgument::NAME));
+        return Command::SUCCESS;
     }
 }
+```
+
+```yaml
+# Configuration/Services.yaml
+services:
+  MyVendor\MyExtension\Command\MyCommand:
+    tags:
+      - name: 'console.command'
+        command: 'my-extension:greet'
 ```
 
 ## Architecture
@@ -119,33 +186,40 @@ The extension includes comprehensive code quality tools:
 
 ### Testing
 
-Tests run in DDEV (see [Running the Tests](Documentation/Contributing/Development.rst#running-the-tests)):
+The tests run with a local PHP, DDEV is not needed. The functional tests use
+SQLite (`pdo_sqlite`) by default:
 
 ```bash
-ddev start
-ddev composer install
-ddev composer test
-```
+composer install
 
-Without DDEV the tests run with a local PHP (the functional tests use SQLite):
-
-```bash
-# Run unit and functional tests
+# Unit and functional tests
 composer test
 
-# Run specific test
-phpunit -c Tests/Build/UnitTests.xml --filter TestName
+# One suite
+composer test:unit
+composer test:functional
+
+# A single test
+.Build/bin/phpunit -c Tests/Build/UnitTests.xml --filter TestName
 ```
+
+The DDEV setup in `.ddev/` is optional; inside DDEV the functional tests use
+the MariaDB service instead (see
+[Running the Tests](Documentation/Contributing/Development.rst)).
 
 ### Continuous Integration
 
-The extension is designed to work seamlessly in CI/CD pipelines:
+The GitHub workflows in `.github/workflows/` install the dependencies
+including the development packages, since the linters, PHPStan and PHPUnit are
+dev dependencies. `composer install --no-dev` would remove them. The checks
+correspond to:
 
 ```bash
-composer install --no-dev --optimize-autoloader
+composer install
 composer lint
-composer test
 composer sca:php
+composer test:unit
+composer test:functional
 ```
 
 ## Requirements

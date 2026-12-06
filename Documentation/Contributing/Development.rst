@@ -191,23 +191,31 @@ Test Coverage Goals
 Running the Tests
 =================
 
-Unit and functional tests run in a `DDEV <https://ddev.readthedocs.io/>`__
-environment that targets TYPO3 13.4 and PHP 8.4 (TYPO3 14.3:
-``ddev composer update -W --with typo3/cms-core:^14.3``). The functional tests
-create and drop their own databases on the DDEV ``db`` service, so no manual
-database setup is needed.
+Unit and functional tests run with a local PHP, DDEV is not needed. The
+functional tests use SQLite (``pdo_sqlite``, set as default in
+:file:`Tests/Build/FunctionalTests.xml`), as in the ``Tests`` workflow. The
+test scripts target the TYPO3 version installed by Composer (TYPO3 14.3:
+``composer update -W --with typo3/cms-core:^14.3``).
+
+Optionally the tests run in the `DDEV <https://ddev.readthedocs.io/>`__
+environment of the repository (PHP 8.4). There the functional tests use the
+MariaDB service ``db`` instead of SQLite: they create and drop their own
+databases, so no manual database setup is needed.
 
 Prerequisites
 -------------
 
-*   DDEV and Docker (DDEV is the only requirement on the host, PHP and
-    Composer run inside the container)
+*   PHP 8.3 or 8.4 with the extension ``pdo_sqlite``, and Composer
+*   or DDEV and Docker (PHP and Composer run inside the container)
 
 Setup
 -----
 
 ..  code-block:: bash
 
+    composer install
+
+    # or with DDEV
     ddev start
     ddev composer install
 
@@ -217,28 +225,31 @@ Run the tests
 ..  code-block:: bash
 
     # Unit tests
-    ddev composer test:unit
+    composer test:unit
 
     # Functional tests
-    ddev composer test:functional
+    composer test:functional
 
     # Both suites
-    ddev composer test
+    composer test
 
 Run a single test class or method with the matching PHPUnit configuration:
 
 ..  code-block:: bash
 
-    ddev exec .Build/bin/phpunit -c Tests/Build/UnitTests.xml --filter DeleteLogsTest
-    ddev exec .Build/bin/phpunit -c Tests/Build/FunctionalTests.xml --filter ExtensionLoadedTest
+    .Build/bin/phpunit -c Tests/Build/UnitTests.xml --filter DeleteLogsTest
+    .Build/bin/phpunit -c Tests/Build/FunctionalTests.xml --filter ExtensionLoadedTest
+
+With DDEV prefix the commands with ``ddev`` (``ddev composer test``,
+``ddev exec .Build/bin/phpunit ...``).
 
 ``composer test:phpstan`` is an alias of ``composer sca:php``.
 
 Coverage
 --------
 
-Coverage uses PCOV, which is installed in the DDEV web container. Each command
-prints a text summary and writes an HTML report to
+Coverage needs PCOV or Xdebug. PCOV is installed in the DDEV web container.
+Each command prints a text summary and writes an HTML report to
 :file:`.Build/log/coverage/html/`:
 
 ..  code-block:: bash
@@ -249,20 +260,23 @@ prints a text summary and writes an HTML report to
 Cleanup
 -------
 
-The testing framework does not remove the databases and instance folders it
-creates. Remove them when they pile up:
+The testing framework does not remove the instance folders it creates, nor
+the databases it creates in DDEV. Remove them when they pile up:
 
 ..  code-block:: bash
 
+    rm -rf .Build/Web/typo3temp/var/tests
+
+    # DDEV only
     ddev mysql -uroot -proot -N -e "SHOW DATABASES LIKE 'func\_test\_ft%';" \
       | xargs -I{} ddev mysql -uroot -proot -e "DROP DATABASE \`{}\`;"
-    rm -rf .Build/Web/typo3temp/var/tests
 
 Troubleshooting
 ---------------
 
-*   **Access denied for user 'db'@'%'**: the functional tests must connect as
-    ``root``. The credentials come from ``web_environment`` in
+*   **could not find driver**: the PHP extension ``pdo_sqlite`` is missing.
+*   **Access denied for user 'db'@'%'** (DDEV): the functional tests must
+    connect as ``root``. The credentials come from ``web_environment`` in
     :file:`.ddev/config.yaml`; do not override them with the default ``db``
     user.
 *   **No code coverage driver available**: run the coverage through the
@@ -272,7 +286,7 @@ Troubleshooting
     ``<directory>`` paths in :file:`Tests/Build/UnitTests.xml` and
     :file:`Tests/Build/FunctionalTests.xml`.
 *   **Unable to determine path to entry script**: the web root
-    :file:`.Build/Web` is missing or empty. Run ``ddev composer install`` to
+    :file:`.Build/Web` is missing or empty. Run ``composer install`` to
     recreate it, then run the tests again. DDEV creates an empty
     :file:`.Build/Web` itself, so ``ddev start`` works before the first
     install.
@@ -378,14 +392,18 @@ Command Pattern
 
     class MyCommand extends Command implements ArgumentAwareInterface, OptionAwareInterface
     {
-        use ArgumentAwareTrait, OptionAwareTrait;
+        use ArgumentAwareTrait;
+        use ConfigureTrait;
+        use OptionAwareTrait;
 
-        protected function configure(): void
-        {
-            $this->setDescription('My command description');
-            $this->configureArguments();
-            $this->configureOptions();
-        }
+        // ConfigureTrait::configure() reads these constants ...
+        public const MESSAGE_DESCRIPTION_COMMAND = 'My command description';
+        public const MESSAGE_HELP_COMMAND = 'My command help';
+
+        // ... and adds the arguments and options returned by
+        // getArguments() and getOptions()
+        protected static array $argumentsToConfigure = [MyArgument::class];
+        protected static array $optionsToConfigure = [MyOption::class];
 
         protected function execute(InputInterface $input, OutputInterface $output): int
         {
@@ -441,20 +459,17 @@ Custom Command Arguments
 
     use DWenzel\T3extensionTools\Command\Argument\InputArgumentInterface;
     use DWenzel\T3extensionTools\Traits\Command\Argument\InputArgumentTrait;
+    use Symfony\Component\Console\Input\InputArgument;
 
     class CustomArgument implements InputArgumentInterface
     {
+        // name(), description(), mode() and defaultValue() return the constants
         use InputArgumentTrait;
 
-        public function getName(): string
-        {
-            return 'custom-arg';
-        }
-
-        public function getDescription(): string
-        {
-            return 'Custom argument description';
-        }
+        public const NAME = 'custom-arg';
+        public const DESCRIPTION = 'Custom argument description';
+        public const MODE = InputArgument::OPTIONAL;
+        public const DEFAULT = null;
     }
 
 Extension Constants
