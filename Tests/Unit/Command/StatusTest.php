@@ -7,6 +7,7 @@ namespace DWenzel\T3extensionTools\Tests\Unit\Command;
 use DWenzel\T3extensionTools\Command\Status;
 use DWenzel\T3extensionTools\Command\StatusAwareInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
@@ -33,6 +34,7 @@ class StatusTest extends TestCase
 
     #[Test]
     #[DataProvider('statusDataProvider')]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function statusMethodReturnsSymfonyStatusCodeAndIsDeprecated(string $method, int $expected): void
     {
         $this->expectUserDeprecationMessage(

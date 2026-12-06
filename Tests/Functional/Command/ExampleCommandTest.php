@@ -15,6 +15,7 @@ namespace DWenzel\T3extensionTools\Tests\Functional\Command;
 use DWenzel\T3extensionTools\Command\ExampleCommand;
 use DWenzel\T3extensionTools\Traits\Command\ExecuteSqlTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -103,6 +104,7 @@ class ExampleCommandTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function runExecutesExampleSqlFileAndReportsDeprecationOnStderr(): void
     {
         $this->expectUserDeprecationMessage(self::DEPRECATION_MESSAGE);
@@ -116,6 +118,7 @@ class ExampleCommandTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function deprecationIsReportedBeforeConnectionIsChecked(): void
     {
         $this->expectUserDeprecationMessage(self::DEPRECATION_MESSAGE);
@@ -131,6 +134,7 @@ class ExampleCommandTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function deprecationNoticeIsNotPrintedWithQuietVerbosity(): void
     {
         $this->expectUserDeprecationMessage(self::DEPRECATION_MESSAGE);
