@@ -34,7 +34,7 @@ class StatusTest extends TestCase
 
     #[Test]
     #[DataProvider('statusDataProvider')]
-    #[IgnoreDeprecations]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function statusMethodReturnsSymfonyStatusCodeAndIsDeprecated(string $method, int $expected): void
     {
         $this->expectUserDeprecationMessage(

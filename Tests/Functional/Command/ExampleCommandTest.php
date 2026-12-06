@@ -104,7 +104,7 @@ class ExampleCommandTest extends FunctionalTestCase
     }
 
     #[Test]
-    #[IgnoreDeprecations]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function runExecutesExampleSqlFileAndReportsDeprecationOnStderr(): void
     {
         $this->expectUserDeprecationMessage(self::DEPRECATION_MESSAGE);
@@ -118,7 +118,7 @@ class ExampleCommandTest extends FunctionalTestCase
     }
 
     #[Test]
-    #[IgnoreDeprecations]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function deprecationIsReportedBeforeConnectionIsChecked(): void
     {
         $this->expectUserDeprecationMessage(self::DEPRECATION_MESSAGE);
@@ -134,7 +134,7 @@ class ExampleCommandTest extends FunctionalTestCase
     }
 
     #[Test]
-    #[IgnoreDeprecations]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function deprecationNoticeIsNotPrintedWithQuietVerbosity(): void
     {
         $this->expectUserDeprecationMessage(self::DEPRECATION_MESSAGE);

@@ -71,7 +71,7 @@ class NonStrictConsumerTest extends TestCase
     }
 
     #[Test]
-    #[IgnoreDeprecations]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function deprecatedDescribableTraitIsConvertedAndTriggersDeprecation(): void
     {
         $this->expectUserDeprecationMessage(

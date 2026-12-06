@@ -58,7 +58,7 @@ class ExtensionConfigurationTest extends TestCase
         $testClass::testRegisterWithEmptyArray();
     }
 
-    #[Test] #[IgnoreDeprecations] public function registerIconsRegistersEachIconWithItsProvider(): void
+    #[Test] #[IgnoreDeprecations('is deprecated since t3extension_tools')] public function registerIconsRegistersEachIconWithItsProvider(): void
     {
         $registered = [];
         $iconRegistryMock = $this->createMock(IconRegistry::class);
@@ -88,7 +88,7 @@ class ExtensionConfigurationTest extends TestCase
         );
     }
 
-    #[Test] #[IgnoreDeprecations] public function registerIconsTriggersDeprecation(): void
+    #[Test] #[IgnoreDeprecations('is deprecated since t3extension_tools')] public function registerIconsTriggersDeprecation(): void
     {
         $this->expectUserDeprecationMessage(
             'DWenzel\\T3extensionTools\\Configuration\\ExtensionConfiguration::registerIcons() is deprecated'

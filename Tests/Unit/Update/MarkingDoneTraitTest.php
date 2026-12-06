@@ -33,7 +33,7 @@ class MarkingDoneTraitTest extends TestCase
     }
 
     #[Test]
-    #[IgnoreDeprecations]
+    #[IgnoreDeprecations('is deprecated since t3extension_tools')]
     public function markWizardAsDoneWritesClassNameToRegistryAndTriggersDeprecation(): void
     {
         $this->expectUserDeprecationMessage(
