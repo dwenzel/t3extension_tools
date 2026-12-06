@@ -57,8 +57,7 @@ To configure a plugin, create a class that implements the
 ``nonCacheableControllerActions``. All of them must be declared, use an empty
 array if no action is non-cacheable.
 
-Set ``pluginType`` explicitly to
-``ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT`` (``CType``), see
+An empty ``pluginType`` means ``CType`` (content element), see
 :ref:`configuration-php-plugins-type`.
 
 ..  _configuration-php-plugins-registration:
@@ -129,7 +128,8 @@ Basic Configuration
 
     *   - ``pluginType``
         - The plugin type: ``ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT``
-          (``CType``), see :ref:`configuration-php-plugins-type`
+          (``CType``) or an empty string, see
+          :ref:`configuration-php-plugins-type`
 
     *   - ``controllerActions``
         - Array mapping fully qualified controller class names to
@@ -145,25 +145,59 @@ Basic Configuration
 Plugin type
 -----------
 
-``PluginConfigurationService`` passes the value of ``getPluginType()`` to
-``ExtensionUtility::configurePlugin()`` without checking it.
+``PluginConfigurationService`` and ``PluginRegistrationService`` check the
+value of ``getPluginType()`` before they pass a plugin to TYPO3. They accept
+the same values as the parser accepts for the ``type`` of YAML plugins (see
+:ref:`configuration-yaml-plugins-type`). The comparison is case-sensitive.
+
+..  list-table::
+    :header-rows: 1
+
+    *   - ``pluginType``
+        - TYPO3 13.4
+        - TYPO3 14
+
+    *   - ``CType`` (``ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT``)
+        - Content element
+        - Content element
+    *   - Empty string
+        - Content element (``CType``)
+        - Content element (``CType``)
+    *   - ``list_type``
+        - Plugin of the content element ``list``; TYPO3 logs a deprecation
+        - Rejected, the plugin is skipped
+    *   - Any other value
+        - Rejected, the plugin is skipped
+        - Rejected, the plugin is skipped
+
 ``PluginConfigurationTrait::getPluginType()`` returns the property
-``pluginType`` as a string; there is no default value. TYPO3 accepts the same
-values as for the ``type`` of YAML plugins (see
-:ref:`configuration-yaml-plugins-type`):
+``pluginType`` as a string. The property must be declared like the other
+properties; an empty string means ``CType`` in both TYPO3 versions. Before
+version 7.1, TYPO3 threw an exception for an empty type while
+:file:`ext_localconf.php` was loaded.
 
-*   ``CType`` (``ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT``): the plugin
-    is a content element. Use this value in TYPO3 13.4 and 14.
-*   ``list_type``: only in TYPO3 13.4, deprecated there; TYPO3 14 throws an
-    exception. The constant ``ExtensionUtility::PLUGIN_TYPE_PLUGIN`` does not
-    exist in TYPO3 14.
-*   Any other value, including an empty string, makes TYPO3 throw an
-    exception while :file:`ext_localconf.php` is loaded, so TYPO3 cannot boot.
+A rejected plugin is neither configured for Extbase nor registered in the
+backend, so no content type without a configured plugin remains. The other
+plugins are processed and TYPO3 boots. Each service logs an error with the
+plugin class, the type and the allowed values (code 1796515202), for
+example:
 
-``PluginRegistrationService`` does not pass ``pluginType`` to TYPO3. TYPO3 14
-adds every plugin as a content element (``CType``). TYPO3 13.4 uses the type
-that ``configurePlugin()`` stored for the plugin, and ``list_type`` if the
-plugin is not configured.
+..  code-block:: text
+
+    Plugin is not configured. Plugin type "list_type" of
+    MyVendor\MyExtension\Configuration\MyPluginRegistration is not
+    supported. Allowed values: "CType"
+
+The message starts with ``Plugin is not configured.`` (logger channel
+``DWenzel\T3extensionTools\Service\PluginConfigurationService``) or with
+``Plugin is not registered.`` (logger channel
+``DWenzel\T3extensionTools\Service\PluginRegistrationService``). TYPO3
+builds :file:`ext_localconf.php` and TCA once and caches them, so the errors
+are logged when the caches are built, not on every request.
+
+Set ``pluginType`` to ``CType`` or leave it empty. ``list_type`` plugins are
+deprecated in TYPO3 13 and removed in TYPO3 14. The constant
+``ExtensionUtility::PLUGIN_TYPE_PLUGIN`` does not exist in TYPO3 14.
 
 Registration Configuration
 --------------------------

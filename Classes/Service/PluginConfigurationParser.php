@@ -354,18 +354,13 @@ class PluginConfigurationParser
     }
 
     /**
-     * "list_type" is deprecated in TYPO3 13 (TYPO3 triggers the deprecation)
-     * and not supported anymore in TYPO3 14.
+     * @see PluginTypeResolver::getAllowedPluginTypes()
      *
      * @return list<string>
      */
     protected function getAllowedPluginTypes(): array
     {
-        if ($this->getTypo3Version()->getMajorVersion() >= 14) {
-            return [ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT];
-        }
-
-        return [ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT, self::PLUGIN_TYPE_LIST];
+        return (new PluginTypeResolver($this->getTypo3Version()))->getAllowedPluginTypes();
     }
 
     private function getTypo3Version(): Typo3Version
