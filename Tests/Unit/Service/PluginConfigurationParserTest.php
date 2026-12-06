@@ -10,6 +10,7 @@ use DWenzel\T3extensionTools\Service\PluginConfigurationParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 class PluginConfigurationParserTest extends TestCase
@@ -59,15 +60,6 @@ class PluginConfigurationParserTest extends TestCase
                     'getControllerActions' => [],
                     'getNonCacheableControllerActions' => [],
                 ],
-            ],
-            'type list_type is kept' => [
-                <<<YAML
-                plugin:
-                  extensionName: 'TestExtension'
-                  name: 'TestPlugin'
-                  type: 'list_type'
-                YAML,
-                ['getPluginType' => 'list_type'],
             ],
             'actions as list' => [
                 <<<YAML
@@ -233,5 +225,127 @@ class PluginConfigurationParserTest extends TestCase
             chmod($filePath, 0600);
             unlink($filePath);
         }
+    }
+
+    /**
+     * @return array<string, array{int, string}>
+     */
+    public static function validPluginTypeDataProvider(): array
+    {
+        return [
+            'CType on TYPO3 13' => [13, 'CType'],
+            'CType on TYPO3 14' => [14, 'CType'],
+            'list_type on TYPO3 13' => [13, 'list_type'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('validPluginTypeDataProvider')]
+    public function parseYamlAcceptsValidPluginType(int $majorVersion, string $type): void
+    {
+        $subject = new PluginConfigurationParser($this->createTypo3VersionStub($majorVersion));
+
+        $result = $subject->parseYaml($this->createYamlWithPluginType($type));
+
+        self::assertInstanceOf(PluginConfigurationInterface::class, $result);
+        self::assertSame($type, $result->getPluginType());
+    }
+
+    /**
+     * @return array<string, array{int, string, string}>
+     */
+    public static function invalidPluginTypeDataProvider(): array
+    {
+        return [
+            'list_type on TYPO3 14' => [14, 'list_type', '"CType"'],
+            'unknown type on TYPO3 13' => [13, 'unknown', '"CType", "list_type"'],
+            'unknown type on TYPO3 14' => [14, 'unknown', '"CType"'],
+            'empty type on TYPO3 13' => [13, '', '"CType", "list_type"'],
+            'empty type on TYPO3 14' => [14, '', '"CType"'],
+            'lower case ctype on TYPO3 14' => [14, 'ctype', '"CType"'],
+            'list on TYPO3 13' => [13, 'list', '"CType", "list_type"'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidPluginTypeDataProvider')]
+    public function parseYamlThrowsExceptionForInvalidPluginType(int $majorVersion, string $type, string $allowedValues): void
+    {
+        $subject = new PluginConfigurationParser($this->createTypo3VersionStub($majorVersion));
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionCode(1796515201);
+        $this->expectExceptionMessage(sprintf('"plugin.type" "%s" is not supported', $type));
+        $this->expectExceptionMessage('Allowed values: ' . $allowedValues);
+
+        $subject->parseYaml($this->createYamlWithPluginType($type));
+    }
+
+    #[Test]
+    public function parseFileThrowsExceptionNamingTheFileForInvalidPluginType(): void
+    {
+        $subject = new PluginConfigurationParser($this->createTypo3VersionStub(14));
+        $filePath = tempnam(sys_get_temp_dir(), 'plugin');
+        self::assertIsString($filePath);
+        file_put_contents($filePath, $this->createYamlWithPluginType('list_type'));
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionCode(1796515201);
+            $this->expectExceptionMessage(sprintf('"plugin.type" "list_type" is not supported in %s', $filePath));
+
+            $subject->parseFile($filePath);
+        } finally {
+            unlink($filePath);
+        }
+    }
+
+    #[Test]
+    public function parseFileUsesParseYamlOfSubclass(): void
+    {
+        $subject = new class extends PluginConfigurationParser {
+            public function parseYaml(string $yamlContent): object
+            {
+                $result = parent::parseYaml($yamlContent);
+                assert($result instanceof PluginConfigurationInterface);
+
+                return new \ArrayObject(['pluginName' => $result->getPluginName()]);
+            }
+        };
+
+        $result = $subject->parseFile(self::FIXTURE_FILE);
+
+        self::assertInstanceOf(\ArrayObject::class, $result);
+        self::assertSame('First', $result['pluginName']);
+    }
+
+    #[Test]
+    public function subclassWithoutParentConstructorCallValidatesPluginType(): void
+    {
+        $subject = new class extends PluginConfigurationParser {
+            public function __construct() {}
+        };
+
+        $result = $subject->parseYaml($this->createYamlWithPluginType('CType'));
+
+        self::assertInstanceOf(PluginConfigurationInterface::class, $result);
+        self::assertSame('CType', $result->getPluginType());
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionCode(1796515201);
+
+        $subject->parseYaml($this->createYamlWithPluginType('unknown'));
+    }
+
+    protected function createTypo3VersionStub(int $majorVersion): Typo3Version
+    {
+        $typo3Version = self::createStub(Typo3Version::class);
+        $typo3Version->method('getMajorVersion')->willReturn($majorVersion);
+
+        return $typo3Version;
+    }
+
+    protected function createYamlWithPluginType(string $type): string
+    {
+        return sprintf("plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  type: '%s'", $type);
     }
 }
