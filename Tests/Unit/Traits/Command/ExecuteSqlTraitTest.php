@@ -76,6 +76,18 @@ class ExecuteSqlTraitTest extends TestCase
                 "/*!50003 SELECT '*/' */; SELECT 2;",
                 ["/*!50003 SELECT '*/' */", 'SELECT 2'],
             ],
+            'MySQL executable comment with asterisk inside' => [
+                '/*!50003 SELECT 2*3 */; SELECT 2;',
+                ['/*!50003 SELECT 2*3 */', 'SELECT 2'],
+            ],
+            'unterminated MySQL executable comment' => [
+                "SELECT 1;\n/*!40101 SET a = 1; SELECT 2;",
+                ['SELECT 1', '/*!40101 SET a = 1; SELECT 2;'],
+            ],
+            'unterminated MySQL executable comment ending with a string' => [
+                "SELECT 1; /*!50003 SELECT 'a;'",
+                ['SELECT 1', "/*!50003 SELECT 'a;'"],
+            ],
             'MySQL optimizer hint is kept' => [
                 'SELECT /*+ NO_INDEX(t) */ uid FROM t;',
                 ['SELECT /*+ NO_INDEX(t) */ uid FROM t'],

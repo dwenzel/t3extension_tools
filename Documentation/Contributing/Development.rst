@@ -152,6 +152,19 @@ and writes an HTML report to :file:`.Build/log/coverage/html/unit/` or
 (:file:`clover.xml`) run the unit tests with coverage as well and write to
 :file:`.Build/log/coverage/`.
 
+``composer test:coverage:check`` runs the unit and the functional tests with
+coverage, merges both Clover reports and fails if the combined line coverage
+is below the threshold (see :ref:`Coverage threshold <code-quality-coverage>`).
+It lists the files below the threshold and sets ``XDEBUG_MODE=coverage``
+itself:
+
+..  code-block:: bash
+
+    composer test:coverage:check
+
+    # with DDEV
+    ddev composer test:coverage:check
+
 Cleanup
 -------
 

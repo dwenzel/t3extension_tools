@@ -99,4 +99,39 @@ class ExtensionConfigurationTest extends TestCase
 
         $testClass::registerIcons();
     }
+
+    /**
+     * $GLOBALS['TCA'] is restored after each test (backupGlobals in UnitTests.xml).
+     */
+    #[Test] public function registerPageTSConfigFilesAddsEachFileToThePageTsConfigIncludes(): void
+    {
+        $GLOBALS['TCA']['pages']['columns'] = [];
+        $testClass = new class extends ExtensionConfiguration {
+            public const EXTENSION_KEY = 'test_extension';
+            protected const REGISTER_PAGE_TSCONFIG_FILES = [
+                'Configuration/TsConfig/Page/Default.tsconfig' => 'Default',
+                'Configuration/TsConfig/Page/Extra.tsconfig' => 'Extra',
+            ];
+        };
+
+        $testClass::registerPageTSConfigFiles();
+
+        self::assertSame(
+            [
+                ['label' => 'Default (test_extension)', 'value' => 'EXT:test_extension/Configuration/TsConfig/Page/Default.tsconfig'],
+                ['label' => 'Extra (test_extension)', 'value' => 'EXT:test_extension/Configuration/TsConfig/Page/Extra.tsconfig'],
+            ],
+            $GLOBALS['TCA']['pages']['columns']['tsconfig_includes']['config']['items']
+        );
+    }
+
+    #[Test] public function registerPageTSConfigFilesWithoutFilesDoesNotChangeTca(): void
+    {
+        $GLOBALS['TCA']['pages']['columns'] = [];
+        $testClass = new class extends ExtensionConfiguration {};
+
+        $testClass::registerPageTSConfigFiles();
+
+        self::assertSame([], $GLOBALS['TCA']['pages']['columns']);
+    }
 }

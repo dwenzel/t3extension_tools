@@ -213,6 +213,7 @@ class PluginConfigurationParserTest extends TestCase
             'empty extension name' => ["plugin:\n  extensionName: ''\n  name: 'TestPlugin'"],
             'missing plugin name' => ["plugin:\n  extensionName: 'TestExtension'"],
             'plugin name is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: ['a']"],
+            'plugin type is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  type: ['CType']"],
             'controller actions are not a map' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  controllerActions: 'list'"],
             'registration section is not a map' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\nregistration: 'x'"],
         ];

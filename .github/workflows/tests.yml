@@ -152,7 +152,7 @@ jobs:
         run: composer test:functional
 
   coverage:
-    name: "Test Coverage with latest TYPO3 and PHP 8.3"
+    name: "Test Coverage (unit and functional) with latest TYPO3 and PHP 8.3"
     runs-on: ubuntu-latest
 
     steps:
@@ -163,7 +163,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, xml, intl, zip, json, iconv, gd
+          extensions: mbstring, xml, intl, zip, json, iconv, gd, pdo_sqlite
           coverage: xdebug
           tools: composer:v2
 
@@ -181,12 +181,7 @@ jobs:
       - name: Install dependencies
         run: composer install --no-progress --prefer-dist
 
-      - name: Run unit tests with coverage
-        run: |
-          XDEBUG_MODE=coverage composer test:unit --coverage-clover=coverage.xml
+      # Fails if the combined line coverage is below the threshold set in composer.json
+      - name: Run unit and functional tests with coverage and check the threshold
+        run: composer test:coverage:check
 
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
-        with:
-          file: ./coverage.xml
-          fail_ci_if_error: false
