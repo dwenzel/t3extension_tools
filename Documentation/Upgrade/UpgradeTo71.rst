@@ -267,9 +267,10 @@ The directory is now checked with ``GeneralUtility::isAllowedAbsPath()`` only.
 This check includes the paths in ``lockRootPath``. Relative directories that
 lead out of the public directory, e.g. ``..`` or ``var/../..``, are rejected;
 absolute paths are normalised before the check. A rejected directory ends with
-``Invalid log file path`` and exit code ``1``, and no file is deleted. If you need a directory outside of
-the public directory, give its absolute path. Directories inside the project
-directory or inside a path in ``lockRootPath`` are accepted as before.
+``Invalid log file path`` and exit code ``1``, and no file is deleted. If you
+need a directory outside of the public directory, give its absolute path.
+Directories inside the project directory or inside a path in ``lockRootPath``
+are accepted as before.
 
 ..  _upgrade-7-1-delete-logs-argument-shortcuts:
 
