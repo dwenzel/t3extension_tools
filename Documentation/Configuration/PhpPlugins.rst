@@ -41,7 +41,7 @@ To configure a plugin, create a class that implements the
 
         protected string $extensionName = 'MyExtension';
         protected string $pluginName = 'MyPlugin';
-        protected string $pluginType = ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT; // or ExtensionUtility::PLUGIN_TYPE_PLUGIN
+        protected string $pluginType = ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT;
 
         protected array $controllerActions = [
             MyController::class => 'list,show,search',
@@ -56,6 +56,10 @@ To configure a plugin, create a class that implements the
 ``pluginName``, ``pluginType``, ``controllerActions`` and
 ``nonCacheableControllerActions``. All of them must be declared, use an empty
 array if no action is non-cacheable.
+
+Set ``pluginType`` explicitly to
+``ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT`` (``CType``), see
+:ref:`configuration-php-plugins-type`.
 
 ..  _configuration-php-plugins-registration:
 
@@ -124,9 +128,8 @@ Basic Configuration
         - The plugin name (CamelCase)
 
     *   - ``pluginType``
-        - The plugin type, either
-          ``ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT`` or
-          ``ExtensionUtility::PLUGIN_TYPE_PLUGIN``
+        - The plugin type: ``ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT``
+          (``CType``), see :ref:`configuration-php-plugins-type`
 
     *   - ``controllerActions``
         - Array mapping fully qualified controller class names to
@@ -136,6 +139,31 @@ Basic Configuration
     *   - ``nonCacheableControllerActions``
         - Array mapping fully qualified controller class names to
           comma-separated non-cacheable action lists (may be empty)
+
+..  _configuration-php-plugins-type:
+
+Plugin type
+-----------
+
+``PluginConfigurationService`` passes the value of ``getPluginType()`` to
+``ExtensionUtility::configurePlugin()`` without checking it.
+``PluginConfigurationTrait::getPluginType()`` returns the property
+``pluginType`` as a string; there is no default value. TYPO3 accepts the same
+values as for the ``type`` of YAML plugins (see
+:ref:`configuration-yaml-plugins-type`):
+
+*   ``CType`` (``ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT``): the plugin
+    is a content element. Use this value in TYPO3 13.4 and 14.
+*   ``list_type``: only in TYPO3 13.4, deprecated there; TYPO3 14 throws an
+    exception. The constant ``ExtensionUtility::PLUGIN_TYPE_PLUGIN`` does not
+    exist in TYPO3 14.
+*   Any other value, including an empty string, makes TYPO3 throw an
+    exception while :file:`ext_localconf.php` is loaded, so TYPO3 cannot boot.
+
+``PluginRegistrationService`` does not pass ``pluginType`` to TYPO3. TYPO3 14
+adds every plugin as a content element (``CType``). TYPO3 13.4 uses the type
+that ``configurePlugin()`` stored for the plugin, and ``list_type`` if the
+plugin is not configured.
 
 Registration Configuration
 --------------------------

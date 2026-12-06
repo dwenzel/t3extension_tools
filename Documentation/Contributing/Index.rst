@@ -64,32 +64,10 @@ Releases
 Tests and quality tools
 =======================
 
-..  list-table::
-    :header-rows: 1
-
-    *   - Command
-        - Purpose
-
-    *   - ``composer test:unit``
-        - Unit tests
-
-    *   - ``composer test:functional``
-        - Functional tests, on SQLite by default
-
-    *   - ``composer test:coverage:unit``
-        - Unit tests with coverage (PCOV or Xdebug)
-
-    *   - ``composer test:coverage:functional``
-        - Functional tests with coverage
-
-    *   - ``composer lint`` / ``composer fix``
-        - Check / fix coding standards
-
-    *   - ``composer sca:php``
-        - PHPStan
-
-See :ref:`Development <development-running-the-tests>` for running the tests
-with a local PHP or in DDEV.
+*   :ref:`Running the Tests <development-running-the-tests>`: unit and
+    functional tests, coverage, with a local PHP or in DDEV.
+*   :ref:`Code Quality <code-quality>`: the linters, PHPStan and the GitHub
+    workflows.
 
 ..  toctree::
     :titlesonly:

@@ -168,57 +168,17 @@ A fix that affects `main` and a support branch is merged into `main` first and
 then cherry-picked into a pull request for the support branch. Releases of the
 branches are independent of each other.
 
-## Continuous integration
-
-All workflows below run on pushes to `main`, `feature/**` and `support/**` and
-on pull requests into `main` and `support/**`.
-
-| Workflow                  | Checks                                                                 |
-|---------------------------|------------------------------------------------------------------------|
-| `ci.yml`                  | Quality gate (composer validate and normalize, PHP-CS-Fixer, PHPStan, Rector, Fractor, EditorConfig, unit tests, composer audit), unit tests on PHP 8.3 and 8.4, tool and configuration checks, outdated dependencies |
-| `tests.yml`               | Unit and functional tests (SQLite) for TYPO3 13.4 and 14.3 on PHP 8.3 and 8.4, coverage upload to Codecov |
-| `code-quality.yml`        | PHP-CS-Fixer, PHPStan, Rector, Fractor, EditorConfig                   |
-| `static-analysis.yml`     | PHPStan                                                                |
-| `composer-validate.yml`   | composer validate, normalize and audit                                 |
-| `typo3-compatibility.yml` | Rector checks against TYPO3 13.4 and 14.3, extension scanner           |
-| `release.yml`             | On version tags: version check, GitHub release, Packagist update       |
-| `publish-ter.yml`         | On version tags or manually: publish to the TER                        |
-
 ## Running tests locally
 
 Install the dependencies with Composer (PHP 8.3 or 8.4 with the `pdo_sqlite`
-extension):
+extension) and run the checks before opening a pull request:
 
 ```bash
 composer install
-```
-
-| Command                             | Purpose                                                  |
-|-------------------------------------|----------------------------------------------------------|
-| `composer test:unit`                | Unit tests                                               |
-| `composer test:functional`          | Functional tests, on SQLite by default                   |
-| `composer test`                     | Both suites                                              |
-| `composer test:coverage:unit`       | Unit tests with coverage (needs PCOV or Xdebug)          |
-| `composer test:coverage:functional` | Functional tests with coverage (needs PCOV or Xdebug)    |
-
-The functional tests use SQLite unless the environment variable
-`typo3DatabaseDriver` says otherwise (see `Tests/Build/FunctionalTests.xml`),
-so no database server is needed. The coverage reports are written to
-`.Build/log/coverage/html/`. With Xdebug set `XDEBUG_MODE=coverage`.
-
-A DDEV environment is included as well; see
-[Running the Tests](Documentation/Contributing/Development.rst#running-the-tests).
-
-### Quality tools
-
-| Command               | Purpose                                                               |
-|-----------------------|-----------------------------------------------------------------------|
-| `composer lint`       | composer normalize, EditorConfig, PHP-CS-Fixer, Rector and Fractor (dry run) |
-| `composer fix`        | Apply the fixes of the tools above                                    |
-| `composer sca:php`    | PHPStan                                                               |
-
-Before opening a pull request, run:
-
-```bash
 composer lint && composer sca:php && composer test
 ```
+
+The test commands (single tests, coverage, DDEV) are described in
+[Running the Tests](Documentation/Contributing/Development.rst#running-the-tests),
+the quality tools and the GitHub workflows in
+[Code Quality](Documentation/Contributing/CodeQuality.rst).
