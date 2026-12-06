@@ -66,6 +66,20 @@ change the plugin to ``CType`` and migrate its content elements with an
 upgrade wizard based on ``AbstractListTypeToCTypeUpdate`` of TYPO3. TYPO3 14
 rejects ``list_type`` plugins in any case.
 
+..  _upgrade-7-1-controller-actions-type:
+
+Type of controller actions
+==========================
+
+``PluginConfigurationInterface::getControllerActions()`` and
+``getNonCacheableControllerActions()`` now declare
+``array<string, string|string[]>`` instead of ``array<string, string>``: the
+actions of a controller are a comma-separated string or a list of strings, as
+TYPO3 accepts both. Only the docblocks changed. Classes implementing the
+interface with the narrower type are not affected. Code that calls these
+methods and expects a string may get a new static analysis error; handle both
+forms there.
+
 ..  _upgrade-7-1-upgrade-wizard-traits:
 
 Upgrade wizard traits
