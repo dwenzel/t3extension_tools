@@ -148,7 +148,8 @@ Plugin type
 ``PluginConfigurationService`` and ``PluginRegistrationService`` check the
 value of ``getPluginType()`` before they pass a plugin to TYPO3. They accept
 the same values as the parser accepts for the ``type`` of YAML plugins (see
-:ref:`configuration-yaml-plugins-type`). The comparison is case-sensitive.
+:ref:`configuration-yaml-plugins-type`), and in addition an empty string. The
+comparison is case-sensitive.
 
 ..  list-table::
     :header-rows: 1
