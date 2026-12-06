@@ -13,8 +13,6 @@ declare(strict_types=1);
 namespace DWenzel\T3extensionTools\Tests\Functional\Command;
 
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
-use DWenzel\T3extensionTools\Command\Argument\ExampleArgument;
-use DWenzel\T3extensionTools\Command\Option\ExampleOption;
 use DWenzel\T3extensionTools\TestExamples\Command\ExecuteSqlCommand;
 use DWenzel\T3extensionTools\Tests\Functional\Fixtures\Command\MissingSqlFileCommand;
 use DWenzel\T3extensionTools\Tests\Functional\Fixtures\Command\SqlFileCommand;
@@ -31,7 +29,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
  * ExecuteSqlTrait and the command traits, used by the command of the fixture
- * extension "test_examples".
+ * extension "test_examples". The command is the example in
+ * Documentation/Developer/ExecuteSql.rst.
  *
  * Asserts behaviour only (exit codes, database effects). The trait executes
  * the SQL through Doctrine DBAL, so no database client binary is needed.
@@ -65,19 +64,9 @@ class ExecuteSqlCommandTest extends FunctionalTestCase
 
         self::assertTrue($command->getDefinition()->hasOption(ExecuteSqlCommand::OPTION_CONNECTION));
         self::assertSame(
-            ExecuteSqlCommand::OPTION_CONNECTION_DEFAULT,
+            ConnectionPool::DEFAULT_CONNECTION_NAME,
             $command->getDefinition()->getOption(ExecuteSqlCommand::OPTION_CONNECTION)->getDefault()
         );
-    }
-
-    #[Test]
-    public function commandDefinesExampleArgumentAndOption(): void
-    {
-        $definition = (new ExecuteSqlCommand())->getDefinition();
-
-        self::assertTrue($definition->hasArgument(ExampleArgument::NAME));
-        self::assertFalse($definition->getArgument(ExampleArgument::NAME)->isRequired());
-        self::assertTrue($definition->hasOption(ExampleOption::NAME));
     }
 
     #[Test]
@@ -101,6 +90,18 @@ class ExecuteSqlCommandTest extends FunctionalTestCase
 
         self::assertSame(0, $exitCode);
         self::assertSame([1 => 'example'], $this->selectTitles());
+    }
+
+    #[Test]
+    public function commandPrintsStartingAndSuccessMessages(): void
+    {
+        $output = $this->createStreamOutput();
+
+        (new ExecuteSqlCommand())->run(new ArrayInput([]), $output);
+
+        $text = $this->readOutput($output);
+        self::assertStringContainsString(ExecuteSqlCommand::MESSAGE_STARTING, $text);
+        self::assertStringContainsString(ExecuteSqlCommand::MESSAGE_SUCCESS, $text);
     }
 
     #[Test]

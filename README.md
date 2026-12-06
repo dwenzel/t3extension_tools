@@ -31,7 +31,7 @@ The documentation is written in reStructuredText in
 
 * [Configuration](Documentation/Configuration/Index.rst) - plugins from YAML files or PHP classes
 * [Commands](Documentation/Commands/Index.rst) - console commands of the extension
-* [Interfaces and Traits](Documentation/Developer/Index.rst) - building blocks for your own extension
+* [Developer guide](Documentation/Developer/Index.rst) - use the interfaces and traits in your own extension
 * [Contributing](Documentation/Contributing/Index.rst) - development, tests and code quality
 
 ## Contributing
