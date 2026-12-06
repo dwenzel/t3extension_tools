@@ -8,7 +8,8 @@ Version 7.1 contains no breaking changes. It deprecates one of the two trait
 sets for upgrade wizards and moves the remaining traits from
 ``DWenzel\T3extensionTools\Update\`` to
 ``DWenzel\T3extensionTools\Traits\Upgrade\``. It also deprecates the
-example command and the example upgrade wizard. Two bugfixes change the
+example command, the example upgrade wizard and the ``SHORTCUT`` constants of
+the arguments of ``delete-logs``. Two bugfixes change the
 command ``t3extension-tools:delete-logs``: how it resolves relative ``var/``
 directories, see :ref:`upgrade-7-1-delete-logs-var-paths`, and which
 directories it accepts, see :ref:`upgrade-7-1-delete-logs-parent-paths`.
@@ -268,3 +269,20 @@ contain ``..``. Such a directory now ends with ``Invalid log file path`` and
 exit code ``1``, and no file is deleted. If you need a directory outside of
 the public directory, give its absolute path. Directories inside the project
 directory or inside a path in ``lockRootPath`` are accepted as before.
+
+..  _upgrade-7-1-delete-logs-argument-shortcuts:
+
+Deprecated: ``SHORTCUT`` of the ``delete-logs`` arguments
+=========================================================
+
+The constant ``SHORTCUT`` of the following classes is deprecated and will be
+removed in 8.0:
+
+*   ``DWenzel\T3extensionTools\Command\Argument\AgeArgument``
+*   ``DWenzel\T3extensionTools\Command\Argument\DirectoryArgument``
+*   ``DWenzel\T3extensionTools\Command\Argument\FilePatternArgument``
+
+Console arguments have no shortcut, so the constants never had an effect. The
+arguments of ``t3extension-tools:delete-logs`` are positional and are not
+changed. Remove references to these constants from your code; there is no
+replacement.

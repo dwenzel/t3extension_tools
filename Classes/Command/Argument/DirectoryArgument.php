@@ -31,6 +31,10 @@ class DirectoryArgument implements InputArgumentInterface
     public const HELP = 'Provide a directory path for files to delete.';
     public const MODE = InputArgument::OPTIONAL;
     public const DESCRIPTION = 'directory path for log files';
+    /**
+     * @deprecated since 7.1, will be removed in 8.0. Console arguments have no
+     *             shortcut, the constant has no effect.
+     */
     public const SHORTCUT = 'd';
     public const DEFAULT = 'var/log';
 }
