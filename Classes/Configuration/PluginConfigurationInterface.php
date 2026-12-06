@@ -44,23 +44,28 @@ interface PluginConfigurationInterface
      * [
      *   MyController::class => '<actionName>,<otherActionName>'
      * ]
+     * or with a list of action names:
+     * [
+     *   MyController::class => ['<actionName>', '<otherActionName>']
+     * ]
      * Keys are fully qualified controller class names.
      * Omit the 'Action' part from the action method names.
+     * The type matches ExtensionUtility::configurePlugin().
      *
-     * @return array<string, string>
+     * @return array<string, string|string[]>
      */
     public function getControllerActions(): array;
 
     /**
      * Get the controller actions which shall not be cached
-     * in the form:
+     * in the same form as getControllerActions():
      * [
      *   MyController::class => '<actionName>,<otherActionName>'
      * ]
      * Keys are fully qualified controller class names.
      * Omit the 'Action' part from the action method names.
      *
-     * @return array<string, string>
+     * @return array<string, string|string[]>
      */
     public function getNonCacheableControllerActions(): array;
 

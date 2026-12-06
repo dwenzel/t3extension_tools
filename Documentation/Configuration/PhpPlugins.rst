@@ -132,13 +132,15 @@ Basic Configuration
           :ref:`configuration-php-plugins-type`
 
     *   - ``controllerActions``
-        - Array mapping fully qualified controller class names to
-          comma-separated action lists (action names without the ``Action``
-          suffix)
+        - Array mapping fully qualified controller class names to actions
+          (action names without the ``Action`` suffix), either as a
+          comma-separated string or as a list of strings. Type:
+          ``array<string, string|string[]>``, as accepted by
+          ``ExtensionUtility::configurePlugin()``
 
     *   - ``nonCacheableControllerActions``
-        - Array mapping fully qualified controller class names to
-          comma-separated non-cacheable action lists (may be empty)
+        - Same format as ``controllerActions``. Lists the non-cacheable
+          actions (may be empty)
 
 ..  _configuration-php-plugins-type:
 
