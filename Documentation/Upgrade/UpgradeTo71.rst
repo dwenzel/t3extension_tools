@@ -8,7 +8,9 @@ Version 7.1 contains no breaking changes. It deprecates one of the two trait
 sets for upgrade wizards and moves the remaining traits from
 ``DWenzel\T3extensionTools\Update\`` to
 ``DWenzel\T3extensionTools\Traits\Upgrade\``. It also deprecates the
-example command and the example upgrade wizard.
+example command and the example upgrade wizard. One bugfix changes how the
+command ``t3extension-tools:delete-logs`` resolves relative ``var/``
+directories, see :ref:`upgrade-7-1-delete-logs-var-paths`.
 
 ..  _upgrade-7-1-upgrade-wizard-traits:
 
@@ -220,7 +222,9 @@ relative directory was resolved against the public path, so ``var/log/archive``
 became :file:`public/var/log/archive` in a Composer installation.
 
 Relative directories starting with ``var/``, and ``var`` itself, are now
-resolved against the TYPO3 var path (``Environment::getVarPath()``):
+resolved against the TYPO3 var path (``Environment::getVarPath()``). This is
+:file:`var` in a Composer installation and :file:`typo3temp/var` in a legacy
+installation:
 
 ..  list-table::
     :header-rows: 1
