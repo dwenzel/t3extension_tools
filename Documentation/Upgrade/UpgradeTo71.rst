@@ -13,6 +13,32 @@ the arguments of ``delete-logs``. Two bugfixes change the
 command ``t3extension-tools:delete-logs``: how it resolves relative ``var/``
 directories, see :ref:`upgrade-7-1-delete-logs-var-paths`, and which
 directories it accepts, see :ref:`upgrade-7-1-delete-logs-parent-paths`.
+Plugin classes with an empty or unsupported plugin type no longer stop TYPO3
+from booting.
+
+..  _upgrade-7-1-plugin-type:
+
+Plugin type of PHP plugin classes
+=================================
+
+``PluginConfigurationService`` and ``PluginRegistrationService`` check the
+plugin type of each plugin class (see
+:ref:`configuration-php-plugins-type`):
+
+*   An empty type (``getPluginType()`` returns ``''``) means ``CType``
+    (content element) in TYPO3 13.4 and 14. Before, TYPO3 threw an exception
+    while :file:`ext_localconf.php` was loaded. In TYPO3 13.4,
+    ``ExtensionUtility::configurePlugin()`` uses ``list_type`` if no type is
+    given; the services use ``CType`` instead, as ``list_type`` is deprecated
+    in TYPO3 13 and removed in TYPO3 14.
+*   A plugin with an unsupported type (``list_type`` in TYPO3 14, any value
+    other than ``CType`` and ``list_type`` in TYPO3 13.4) is skipped: it is
+    neither configured nor registered, and an error naming the plugin class
+    and the allowed values is logged. Before, TYPO3 threw an exception and
+    could not boot.
+
+Plugin classes with a valid type are configured and registered as before.
+Check the TYPO3 log for the errors after the update.
 
 ..  _upgrade-7-1-upgrade-wizard-traits:
 

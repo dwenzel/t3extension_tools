@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace DWenzel\T3extensionTools\Tests\Functional\Service;
 
 use DWenzel\T3extensionTools\TestPlugins\Controller\ListController;
+use DWenzel\T3extensionTools\TestPlugins\Plugin\PhpInvalidTypePlugin;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * Plugins of the fixture extension "test_plugins", defined by a PHP class
- * (PhpList) and by a YAML file (YamlList), are configured and registered.
+ * Plugins of the fixture extension "test_plugins", defined by PHP classes
+ * (PhpList, PhpEmptyType) and by a YAML file (YamlList), are configured and
+ * registered. Invalid plugins are skipped without breaking the boot.
  */
 class PluginRegistrationTest extends FunctionalTestCase
 {
@@ -34,6 +37,12 @@ class PluginRegistrationTest extends FunctionalTestCase
     {
         return [
             'PHP class' => ['PhpList', 'testplugins_phplist', 'PHP list plugin', 'Plugin defined by a PHP class'],
+            'PHP class without type' => [
+                'PhpEmptyType',
+                'testplugins_phpemptytype',
+                'PHP plugin without type',
+                'Plugin defined by a PHP class without type',
+            ],
             'YAML file' => ['YamlList', 'testplugins_yamllist', 'YAML list plugin', 'Plugin defined in YAML'],
         ];
     }
@@ -79,16 +88,73 @@ class PluginRegistrationTest extends FunctionalTestCase
 
     /**
      * MissingName.yaml (no plugin name), InvalidType.yaml (unsupported
+     * MissingName.yaml (no plugin name), InvalidType.yaml (unsupported
      * plugin type), ZeroName.yaml and ZeroExtensionName.yaml (names TYPO3
-     * treats as empty) and ActionList.yaml (actions without controller
-     * class) are skipped without breaking the boot.
+     * treats as empty), ActionList.yaml (actions without controller class)
+     * and the class PhpInvalidTypePlugin (unsupported plugin type) are
+     * skipped without breaking the boot.
      */
     #[Test]
-    public function invalidYamlFilesAreSkipped(): void
+    public function invalidPluginsAreNotConfigured(): void
     {
-        self::assertSame(
-            ['PhpList', 'YamlList'],
+        self::assertEqualsCanonicalizing(
+            ['PhpList', 'PhpEmptyType', 'YamlList'],
             array_keys($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['extbase']['extensions']['TestPlugins']['plugins'])
+        );
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidPluginDataProvider(): array
+    {
+        return [
+            'PHP class with invalid type' => ['testplugins_phpinvalidtype'],
+            'YAML file with invalid type' => ['testplugins_invalidtype'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidPluginDataProvider')]
+    public function invalidPluginIsNotRegistered(string $signature): void
+    {
+        self::assertNull($this->findContentTypeItem($signature));
+        self::assertArrayNotHasKey($signature, $GLOBALS['TCA']['tt_content']['types']);
+    }
+
+    #[Test]
+    public function errorIsLoggedForPhpPluginWithInvalidType(): void
+    {
+        $log = '';
+        foreach (glob(Environment::getVarPath() . '/log/*.log') ?: [] as $file) {
+            $log .= (string)file_get_contents($file);
+        }
+
+        self::assertStringContainsString(
+            sprintf('Plugin is not configured. Plugin type "unknown" of %s is not supported.', PhpInvalidTypePlugin::class),
+            $log
+        );
+        self::assertStringContainsString(
+            sprintf('Plugin is not registered. Plugin type "unknown" of %s is not supported.', PhpInvalidTypePlugin::class),
+            $log
+        );
+    }
+
+    /**
+     * TYPO3 13 stores the type given to configurePlugin(). TYPO3 14 has no
+     * other type than CType.
+     */
+    #[Test]
+    public function phpPluginWithoutTypeIsConfiguredAsContentElement(): void
+    {
+        if ((new Typo3Version())->getMajorVersion() >= 14) {
+            self::assertNotNull($this->findContentTypeItem('testplugins_phpemptytype'));
+            return;
+        }
+
+        self::assertSame(
+            'CType',
+            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['extbase']['extensions']['TestPlugins']['plugins']['PhpEmptyType']['pluginType'] ?? null
         );
     }
 

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Service;
 
+use DWenzel\T3extensionTools\Configuration\InvalidConfigurationException;
 use DWenzel\T3extensionTools\Configuration\PluginConfigurationInterface;
+use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 /***************************************************************
@@ -34,33 +36,62 @@ class PluginConfigurationService
     use PluginProcessorTrait;
 
     /**
+     * Not promoted and nullable: subclasses with their own constructor
+     * which do not call parent::__construct() keep working.
+     */
+    protected ?LoggerInterface $logger = null;
+    protected ?PluginTypeResolver $pluginTypeResolver = null;
+
+    /**
      * @param iterable<PluginConfigurationInterface> $plugins
      */
     public function __construct(
         protected iterable $plugins,
-    ) {}
+        ?LoggerInterface $logger = null,
+        ?PluginTypeResolver $pluginTypeResolver = null,
+    ) {
+        $this->logger = $logger;
+        $this->pluginTypeResolver = $pluginTypeResolver;
+    }
 
     /**
      * Configure all plugins
      * This method is called in EXT:t3extension-tools/ext_localconf.php
      * You must not call it in your extension
      *
-     * For each plugin a class implementing the PluginConfigurationInterface must exist
+     * For each plugin a class implementing the PluginConfigurationInterface must exist.
+     * A plugin without type is configured as content element (CType). A
+     * plugin with a type that TYPO3 does not support is skipped and an error
+     * is logged, PluginRegistrationService skips it as well.
      */
     public function configurePlugins(): void
     {
         $this->processPlugins(
             $this->plugins,
-            function ($plugin) {
+            function (PluginConfigurationInterface $plugin): void {
+                try {
+                    $pluginType = $this->getPluginTypeResolver()->resolvePluginType($plugin);
+                } catch (InvalidConfigurationException $exception) {
+                    $this->logger?->error(
+                        'Plugin is not configured. ' . $exception->getMessage(),
+                        ['plugin' => $plugin::class, 'code' => $exception->getCode()]
+                    );
+                    return;
+                }
                 ExtensionUtility::configurePlugin(
                     $plugin->getExtensionName(),
                     $plugin->getPluginName(),
                     $plugin->getControllerActions(),
                     $plugin->getNonCacheableControllerActions(),
-                    $plugin->getPluginType(),
+                    $pluginType,
                 );
             },
             PluginConfigurationInterface::class
         );
+    }
+
+    private function getPluginTypeResolver(): PluginTypeResolver
+    {
+        return $this->pluginTypeResolver ??= new PluginTypeResolver();
     }
 }

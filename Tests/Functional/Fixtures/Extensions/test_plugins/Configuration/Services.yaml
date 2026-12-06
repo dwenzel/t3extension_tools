@@ -11,3 +11,13 @@ services:
     tags:
       - name: 't3extensionTools.pluginConfiguration'
       - name: 't3extensionTools.pluginRegistration'
+
+  DWenzel\T3extensionTools\TestPlugins\Plugin\PhpEmptyTypePlugin:
+    tags:
+      - name: 't3extensionTools.pluginConfiguration'
+      - name: 't3extensionTools.pluginRegistration'
+
+  DWenzel\T3extensionTools\TestPlugins\Plugin\PhpInvalidTypePlugin:
+    tags:
+      - name: 't3extensionTools.pluginConfiguration'
+      - name: 't3extensionTools.pluginRegistration'
