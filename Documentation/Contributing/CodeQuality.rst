@@ -89,6 +89,24 @@ EditorConfig
     with 4 spaces by default, with 2 spaces for YAML, JSON, TypoScript and
     TS/JS, with tabs for NEON, XLF and SQL.
 
+..  _code-quality-coverage:
+
+Coverage threshold
+    The line coverage of :file:`Classes/`, unit and functional tests
+    combined, must be at least 90 %. A line counts as covered if one of the
+    two suites covers it. ``composer test:coverage:check`` writes a Clover
+    report per suite to :file:`.Build/log/coverage/`, and
+    :file:`Tests/Build/check-coverage.php` merges them, lists the files below
+    the threshold and fails below it. The threshold is the first argument of
+    the script in the Composer script ``test:coverage:check``.
+
+    CI measures with the latest TYPO3 version allowed by
+    :file:`composer.json`. Code that runs only on another TYPO3 version
+    (for example the FlexForm registration for TYPO3 13 in
+    :php:`PluginRegistrar::register()`) is covered by the tests of the other
+    TYPO3 version, but not counted. Deprecated example classes are counted;
+    their few uncovered lines are within the margin.
+
 A single file or directory can be checked with the binaries in
 :file:`.Build/bin/`, for example:
 
@@ -123,9 +141,11 @@ development dependencies.
     *   - :file:`tests.yml`
         - Unit and functional tests (SQLite) for TYPO3 13.4 and 14.3 on PHP 8.3
           and 8.4; functional tests on MariaDB 10.11 (service container) for
-          TYPO3 13.4 and 14.3 on PHP 8.4; unit test coverage (PHP 8.3, latest
-          TYPO3 version allowed by :file:`composer.json`) uploaded to Codecov,
-          no minimum is enforced
+          TYPO3 13.4 and 14.3 on PHP 8.4; combined unit and functional test
+          coverage (PHP 8.3, SQLite, latest TYPO3 version allowed by
+          :file:`composer.json`) with a minimum of 90 % line coverage
+          (see :ref:`Coverage threshold <code-quality-coverage>`), uploaded
+          to Codecov
 
     *   - :file:`code-quality.yml`
         - PHP-CS-Fixer, PHPStan, Rector, Fractor, EditorConfig
