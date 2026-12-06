@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DWenzel\T3extensionTools\Configuration;
 
 /***************************************************************
@@ -18,6 +20,14 @@ namespace DWenzel\T3extensionTools\Configuration;
  * GNU General Public License for more details.
  * This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
+
+/**
+ * Constants of this extension: the extension key and common array keys.
+ *
+ * Despite its name, this is a class and not an interface: it cannot be
+ * implemented. Reference the constants (SettingsInterface::EXTENSION_KEY)
+ * or extend the class. The name is kept for backwards compatibility.
+ */
 class SettingsInterface
 {
     public const EXTENSION_KEY = 't3extension_tools';

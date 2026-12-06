@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DWenzel\T3extensionTools\Command;
 
 use DWenzel\T3extensionTools\Command\Argument\InputArgumentInterface;

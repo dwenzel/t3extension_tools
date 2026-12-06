@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DWenzel\T3extensionTools\Traits\Command\Option;
 
 use DWenzel\T3extensionTools\Traits\Command\InputPropertiesTrait;
+
+use DWenzel\T3extensionTools\Utility\TypeConversion;
 
 /***************************************************************
  *  Copyright notice
@@ -26,6 +30,6 @@ trait InputOptionTrait
 
     public static function shortCut(): string
     {
-        return static::SHORTCUT;
+        return TypeConversion::scalarToString(static::SHORTCUT);
     }
 }

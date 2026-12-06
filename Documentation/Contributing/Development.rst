@@ -457,23 +457,22 @@ Custom Command Arguments
         }
     }
 
-Custom Configuration
-~~~~~~~~~~~~~~~~~~~~
+Extension Constants
+~~~~~~~~~~~~~~~~~~~
+
+Despite its name, ``SettingsInterface`` is a class with constants (the
+extension key and common array keys), not an interface. It cannot be
+implemented. Reference its constants or extend the class:
 
 ..  code-block:: php
 
     use DWenzel\T3extensionTools\Configuration\SettingsInterface;
 
-    class MySettings implements SettingsInterface
+    $settings = $configuration[SettingsInterface::SETTINGS] ?? [];
+
+    class MySettings extends SettingsInterface
     {
-        public function getConfiguration(): array
-        {
-            return [
-                'custom' => [
-                    'setting' => 'value'
-                ]
-            ];
-        }
+        public const EXTENSION_KEY = 'my_extension';
     }
 
 ..  _development-contributing-guidelines:

@@ -122,7 +122,8 @@ Namespace: ``DWenzel\T3extensionTools\Configuration\``
 
     *   - `SettingsInterface`_
         - \-
-        - Extension settings contract
+        - Constants: extension key and common array keys. A class, not an
+          interface: reference the constants or extend it.
         - \-
 
 ..  _developer-utility-traits:

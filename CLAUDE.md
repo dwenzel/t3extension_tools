@@ -70,7 +70,7 @@ This extension is designed to be used as a dependency in other TYPO3 extensions:
 
 1. **Plugin Registration**: Use `PluginConfigurationInterface` and `PluginRegistrationInterface` with corresponding traits
 2. **Console Commands**: Extend command classes and use argument/option traits
-3. **Configuration**: Implement `SettingsInterface` for extension-specific settings
+3. **Configuration**: `SettingsInterface` is a class with constants (extension key, array keys), not an interface; reference or extend it
 4. **Upgrade Wizards**: Use upgrade wizard traits for TYPO3 version migrations
 
 ## Testing

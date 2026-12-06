@@ -1,6 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace DWenzel\T3extensionTools\Update;
+
+use DWenzel\T3extensionTools\Utility\TypeConversion;
 
 /***************************************************************
  *  Copyright notice
@@ -22,6 +26,8 @@ namespace DWenzel\T3extensionTools\Update;
 /**
  * Trait DescribableTrait
  * Provides methods for description of update wizards.
+ * Scalar constant values are converted to string, as they were before
+ * strict types were declared.
  */
 trait DescribableTrait
 {
@@ -31,7 +37,7 @@ trait DescribableTrait
      */
     public function getTitle(): string
     {
-        return static::TITLE;
+        return TypeConversion::scalarToString(static::TITLE);
     }
 
     /**
@@ -40,7 +46,7 @@ trait DescribableTrait
      */
     public function getIdentifier(): string
     {
-        return static::IDENTIFIER;
+        return TypeConversion::scalarToString(static::IDENTIFIER);
     }
 
     /**
@@ -48,7 +54,7 @@ trait DescribableTrait
      * I.e. an array of wizard class names to be
      * executed beforehand
      *
-     * @return array
+     * @return string[]
      */
     public function getPrerequisites(): array
     {
@@ -62,6 +68,6 @@ trait DescribableTrait
      */
     public function getDescription(): string
     {
-        return static::DESCRIPTION;
+        return TypeConversion::scalarToString(static::DESCRIPTION);
     }
 }

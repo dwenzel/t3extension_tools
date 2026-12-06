@@ -99,6 +99,22 @@ class PluginConfigurationParserTest extends TestCase
                     'getFlexForm' => 'FILE:EXT:test/flexform.xml',
                 ],
             ],
+            'scalar registration values are converted to strings' => [
+                <<<YAML
+                plugin:
+                  extensionName: 'TestExtension'
+                  name: 'TestPlugin'
+                registration:
+                  title: 2024
+                  description: 1.5
+                  group: ~
+                YAML,
+                [
+                    'getPluginTitle' => '2024',
+                    'getPluginDescription' => '1.5',
+                    'getPluginGroup' => '',
+                ],
+            ],
             'registration values default to empty strings' => [
                 <<<YAML
                 plugin:
@@ -160,6 +176,27 @@ class PluginConfigurationParserTest extends TestCase
         $this->subject->parseYaml($yaml);
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidRegistrationValueDataProvider(): array
+    {
+        return [
+            'registration title is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\nregistration:\n  title: ['a']"],
+            'registration flexForm is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\nregistration:\n  flexForm:\n    a: 'b'"],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidRegistrationValueDataProvider')]
+    public function parseYamlThrowsExceptionForNonScalarRegistrationValue(string $yaml): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionCode(1765032001);
+
+        $this->subject->parseYaml($yaml);
+    }
+
     #[Test]
     public function parseFileReturnsConfigurationFromFile(): void
     {
@@ -176,5 +213,25 @@ class PluginConfigurationParserTest extends TestCase
         $this->expectExceptionCode(8656676970);
 
         $this->subject->parseFile(__DIR__ . '/does-not-exist.yaml');
+    }
+
+    #[Test]
+    public function parseFileThrowsExceptionForUnreadableFile(): void
+    {
+        $filePath = tempnam(sys_get_temp_dir(), 'plugin');
+        self::assertIsString($filePath);
+        chmod($filePath, 0000);
+        try {
+            if (is_readable($filePath)) {
+                self::markTestSkipped('The file is readable regardless of its permissions (e.g. when running as root).');
+            }
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionCode(1765032002);
+
+            $this->subject->parseFile($filePath);
+        } finally {
+            chmod($filePath, 0600);
+            unlink($filePath);
+        }
     }
 }
