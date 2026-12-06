@@ -212,16 +212,17 @@ class DeleteLogsCommandTest extends FunctionalTestCase
         $publicDirectory = Environment::getPublicPath() . '/' . rtrim($directory, '/');
         self::assertNotSame($varDirectory, $publicDirectory);
         $fileName = 'delete-logs-test.log';
-        foreach ([$varDirectory, $publicDirectory] as $path) {
-            if (!is_dir($path)) {
-                mkdir($path, 0777, true);
-            }
-            file_put_contents($path . '/' . $fileName, 'log');
-            touch($path . '/' . $fileName, time() - 100 * 86400);
-        }
+        $createdVarDirectory = $this->findFirstMissingDirectory($varDirectory);
         $tester = $this->createCommandTester();
 
         try {
+            foreach ([$varDirectory, $publicDirectory] as $path) {
+                if (!is_dir($path)) {
+                    mkdir($path, 0777, true);
+                }
+                file_put_contents($path . '/' . $fileName, 'log');
+                touch($path . '/' . $fileName, time() - 100 * 86400);
+            }
             $exitCode = $tester->execute([
                 AgeArgument::NAME => '30',
                 DirectoryArgument::NAME => $directory,
@@ -231,6 +232,9 @@ class DeleteLogsCommandTest extends FunctionalTestCase
             $publicFileExists = file_exists($publicDirectory . '/' . $fileName);
         } finally {
             @unlink($varDirectory . '/' . $fileName);
+            if ($createdVarDirectory !== null) {
+                $this->removeDirectory($createdVarDirectory);
+            }
             $this->removeDirectory(Environment::getPublicPath() . '/var');
         }
 
@@ -311,6 +315,19 @@ class DeleteLogsCommandTest extends FunctionalTestCase
         $path = $this->logPath . '/' . $fileName;
         file_put_contents($path, 'log');
         touch($path, time() - $ageInDays * 86400);
+    }
+
+    /**
+     * Topmost directory of the path that does not exist yet, if any
+     */
+    protected function findFirstMissingDirectory(string $path): ?string
+    {
+        $missing = null;
+        while (!is_dir($path)) {
+            $missing = $path;
+            $path = dirname($path);
+        }
+        return $missing;
     }
 
     protected function removeDirectory(string $path): void
