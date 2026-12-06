@@ -103,9 +103,9 @@ class PluginConfigurationParser
             protected string $extensionName;
             protected string $pluginName;
             protected string $pluginType;
-            /** @var array<string, string|list<string>> */
+            /** @var array<string, string|string[]> */
             protected array $controllerActions;
-            /** @var array<string, string|list<string>> */
+            /** @var array<string, string|string[]> */
             protected array $nonCacheableControllerActions;
             protected string $pluginTitle = '';
             protected string $pluginDescription = '';
@@ -134,8 +134,13 @@ class PluginConfigurationParser
             }
 
             /**
-             * @param array<string, string|list<string>> $actions
-             * @return array<string, string|list<string>>
+             * Values are passed on unchanged. validateControllerActions()
+             * also lets other scalars and null through (alone or in a
+             * list), which TYPO3 tolerates; they are not part of the
+             * declared type.
+             *
+             * @param array<string, string|string[]> $actions
+             * @return array<string, string|string[]>
              */
             protected function parseControllerActions(array $actions): array
             {
