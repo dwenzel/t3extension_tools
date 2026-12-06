@@ -82,14 +82,29 @@ readonly class YamlPluginRegistrationService implements SingletonInterface
                 continue;
             }
             if ($this->registrar->ignoresFlexForm($config)) {
-                $file = is_string($source) ? $source : get_debug_type($config);
-                $this->logger?->warning(
-                    sprintf(PluginRegistrar::MESSAGE_FLEX_FORM_IGNORED, 'plugin file ' . $file),
-                    ['file' => $file]
-                );
+                $this->logFlexFormIgnored($config, $source);
             }
             $this->registrar->register($config);
         }
+    }
+
+    /**
+     * Names the file if known. Subclasses may return a list from
+     * findAndParsePluginConfigurations(), then the plugin type is named.
+     */
+    private function logFlexFormIgnored(PluginRegistrationInterface $config, int|string $source): void
+    {
+        if (is_string($source)) {
+            $this->logger?->warning(
+                sprintf(PluginRegistrar::MESSAGE_FLEX_FORM_IGNORED, 'plugin file ' . $source),
+                ['path' => $source]
+            );
+            return;
+        }
+        $this->logger?->warning(
+            sprintf(PluginRegistrar::MESSAGE_FLEX_FORM_IGNORED, 'plugin ' . get_debug_type($config)),
+            ['plugin' => get_debug_type($config)]
+        );
     }
 
     /**

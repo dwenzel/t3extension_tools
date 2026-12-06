@@ -60,7 +60,8 @@ class PluginRegistrar
     /**
      * TYPO3 13: the FlexForm of a "list_type" plugin is not registered, as
      * TYPO3 would not show it (see ignoresFlexForm()). The plugin itself is
-     * registered. The callers log a warning.
+     * registered. The callers log a warning. Subclasses overriding
+     * register() should respect ignoresFlexForm().
      *
      * @return string The plugin signature (CType value)
      */

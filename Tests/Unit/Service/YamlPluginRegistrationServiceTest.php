@@ -165,7 +165,7 @@ class YamlPluginRegistrationServiceTest extends TestCase
                     'FlexForm of plugin file %s is ignored. FlexForms need content element (CType) plugins, the plugin type is "list_type".',
                     self::FILE_PATH
                 ),
-                ['file' => self::FILE_PATH]
+                ['path' => self::FILE_PATH]
             );
         $subject = new YamlPluginRegistrationService(
             $this->createScannerStub([self::EXTENSION_KEY => [self::FILE_NAME]]),
@@ -173,6 +173,52 @@ class YamlPluginRegistrationServiceTest extends TestCase
             $logger,
             $registrar,
         );
+
+        $subject->registerPlugins();
+    }
+
+    /**
+     * Subclasses may return a list from findAndParsePluginConfigurations()
+     */
+    #[Test]
+    public function registerPluginsNamesPluginTypeInWarningIfFilePathIsUnknown(): void
+    {
+        $plugin = $this->parsePlugin();
+        $registrar = $this->createMock(PluginRegistrar::class);
+        $registrar->method('ignoresFlexForm')->willReturn(true);
+        $registrar->expects($this->once())->method('register')->willReturn('testplugins_yamllist');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())
+            ->method('warning')
+            ->with(
+                sprintf(
+                    'FlexForm of plugin %s is ignored. FlexForms need content element (CType) plugins, the plugin type is "list_type".',
+                    get_debug_type($plugin)
+                ),
+                ['plugin' => get_debug_type($plugin)]
+            );
+        $subject = new readonly class (
+            self::createStub(PluginConfigurationScanner::class),
+            self::createStub(PluginConfigurationParser::class),
+            $logger,
+            $registrar,
+            $plugin,
+        ) extends YamlPluginRegistrationService {
+            public function __construct(
+                PluginConfigurationScanner $scanner,
+                PluginConfigurationParser $parser,
+                LoggerInterface $logger,
+                PluginRegistrar $registrar,
+                private object $plugin,
+            ) {
+                parent::__construct($scanner, $parser, $logger, $registrar);
+            }
+
+            protected function findAndParsePluginConfigurations(): array
+            {
+                return [$this->plugin];
+            }
+        };
 
         $subject->registerPlugins();
     }
