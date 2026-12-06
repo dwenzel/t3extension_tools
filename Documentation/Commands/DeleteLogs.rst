@@ -62,13 +62,24 @@ Directory
 
 The ``directory`` argument is resolved as follows:
 
-*   ``var/log`` (the default) is the :file:`log` directory in the TYPO3
-    ``var`` path, e.g. :file:`var/log` of a Composer installation.
+*   A relative path that starts with ``var/``, and ``var`` itself, is relative
+    to the TYPO3 ``var`` path. This is :file:`var` in a Composer installation
+    and :file:`typo3temp/var` in a legacy installation. For example,
+    ``var/log`` (the default) is :file:`var/log` and ``var/log/archive`` is
+    :file:`var/log/archive` of a Composer installation.
 *   Any other relative path is relative to the public directory, e.g.
-    ``fileadmin/logs`` is :file:`public/fileadmin/logs`. A path like
-    ``var/log/archive`` is therefore :file:`public/var/log/archive`; use an
-    absolute path for directories outside of the public directory.
+    ``fileadmin/logs`` is :file:`public/fileadmin/logs`.
 *   An absolute path is used as it is.
+
+A trailing slash makes no difference: ``var/log/`` is the same as ``var/log``.
+
+``var`` alone is the whole ``var`` directory. Only the files directly in it
+that match the pattern are deleted; subdirectories like :file:`cache` or
+:file:`log` and their content are not touched.
+
+Before version 7.1, only ``var/log`` was relative to the ``var`` path, and
+other paths starting with ``var/`` were relative to the public directory, see
+:ref:`upgrade-7-1-delete-logs-var-paths`.
 
 The resolved path must be inside the project directory or inside one of the
 paths in :php:`$GLOBALS['TYPO3_CONF_VARS']['BE']['lockRootPath']`, and the
@@ -152,11 +163,18 @@ based on the date in the name:
 
     vendor/bin/typo3 t3extension-tools:delete-logs 365 fileadmin/logs '/^[0-9]{4}-[0-9]{2}-[0-9]{2}_requests\.log$/'
 
-Use an absolute path for a directory outside of the public directory:
+Delete files in a subdirectory of :file:`var/log`:
 
 ..  code-block:: bash
 
-    vendor/bin/typo3 t3extension-tools:delete-logs 14 /var/www/html/var/log/archive '/\.log$/'
+    vendor/bin/typo3 t3extension-tools:delete-logs 14 var/log/archive '/\.log$/'
+
+Use an absolute path for a directory outside of the public directory and the
+``var`` path, e.g. a directory listed in ``lockRootPath``:
+
+..  code-block:: bash
+
+    vendor/bin/typo3 t3extension-tools:delete-logs 14 /srv/shared/logs '/\.log$/'
 
 Put the pattern in single quotes so that the shell does not interpret
 characters like ``$`` or ``\``.
