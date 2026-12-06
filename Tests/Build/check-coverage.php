@@ -3,17 +3,11 @@
 declare(strict_types=1);
 
 /*
- * This file is part of the TYPO3 CMS extension "t3extension_tools".
+ * This file is part of the "t3extension_tools" extension for TYPO3 CMS.
  *
- * Copyright (C) 2026 Dirk Wenzel
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public License
- * as published by the Free Software Foundation; either version 2
- * of the License, or any later version.
- *
- * For the full copyright and license information, please read the
- * LICENSE.txt file that was distributed with this source code.
+ * It is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License, either version 2
+ * of the License, or any later version (GPL-2.0-or-later).
  */
 
 /**
@@ -31,6 +25,11 @@ if ($argc < 3 || !is_numeric($argv[1])) {
 }
 
 $threshold = (float)$argv[1];
+if ($threshold < 0 || $threshold > 100) {
+    fwrite(STDERR, 'The threshold must be between 0 and 100, got ' . $argv[1] . PHP_EOL);
+    exit(2);
+}
+
 /** @var array<string, array<int, bool>> $lines file => line number => covered */
 $lines = [];
 
@@ -40,21 +39,32 @@ foreach (array_slice($argv, 2) as $reportFile) {
         fwrite(STDERR, 'Cannot read Clover report ' . $reportFile . PHP_EOL);
         exit(2);
     }
+    $reportLines = 0;
     foreach ($xml->xpath('//file') ?: [] as $file) {
         $name = (string)$file['name'];
         foreach ($file->line as $line) {
             if ((string)$line['type'] !== 'stmt') {
                 continue;
             }
+            $reportLines++;
             $number = (int)$line['num'];
             $lines[$name][$number] = ($lines[$name][$number] ?? false) || (int)$line['count'] > 0;
         }
     }
+    // An empty report means a suite did not run or measured nothing
+    if ($reportLines === 0) {
+        fwrite(STDERR, 'The Clover report ' . $reportFile . ' contains no executable lines.' . PHP_EOL);
+        exit(2);
+    }
 }
 
-if ($lines === []) {
-    fwrite(STDERR, 'The Clover reports contain no executable lines.' . PHP_EOL);
-    exit(2);
+/**
+ * Rounds down for output, so a value below the threshold is never shown as
+ * reaching it (94.999 is shown as 94.99, not 95.00).
+ */
+function formatPercent(float $percent): string
+{
+    return sprintf('%.2f', floor($percent * 100) / 100);
 }
 
 ksort($lines);
@@ -70,8 +80,8 @@ foreach ($lines as $name => $fileLines) {
     $percent = 100 * $fileCovered / $fileTotal;
     if ($percent < $threshold) {
         $below[] = sprintf(
-            '  %6.2f %%  %4d/%-4d  %s',
-            $percent,
+            '  %6s %%  %4d/%-4d  %s',
+            formatPercent($percent),
             $fileCovered,
             $fileTotal,
             str_starts_with($name, $prefix) ? substr($name, strlen($prefix)) : $name
@@ -83,10 +93,9 @@ $percent = 100 * $covered / $total;
 if ($below !== []) {
     echo 'Files below ' . $threshold . ' %:' . PHP_EOL . implode(PHP_EOL, $below) . PHP_EOL . PHP_EOL;
 }
-printf('Line coverage (combined): %.2f %% (%d/%d lines)' . PHP_EOL, $percent, $covered, $total);
+printf('Line coverage (combined): %s %% (%d/%d lines)' . PHP_EOL, formatPercent($percent), $covered, $total);
 
-// Compare the rounded value, so the printed number and the result agree.
-if (round($percent, 2) < $threshold) {
+if ($percent < $threshold) {
     printf('Line coverage is below the threshold of %s %%.' . PHP_EOL, $threshold);
     exit(1);
 }

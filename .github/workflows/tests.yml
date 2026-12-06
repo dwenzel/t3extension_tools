@@ -185,9 +185,3 @@ jobs:
       - name: Run unit and functional tests with coverage and check the threshold
         run: composer test:coverage:check
 
-      - name: Upload coverage to Codecov
-        if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@v7
-        with:
-          files: ./.Build/log/coverage/clover-unit.xml,./.Build/log/coverage/clover-functional.xml
-          fail_ci_if_error: false

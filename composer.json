@@ -108,7 +108,7 @@
       "@putenv XDEBUG_MODE=coverage",
       "phpunit -c Tests/Build/UnitTests.xml --fail-on-empty-test-suite --coverage-clover .Build/log/coverage/clover-unit.xml",
       "phpunit -c Tests/Build/FunctionalTests.xml --fail-on-empty-test-suite --coverage-clover .Build/log/coverage/clover-functional.xml",
-      "@php Tests/Build/check-coverage.php 90 .Build/log/coverage/clover-unit.xml .Build/log/coverage/clover-functional.xml"
+      "@php Tests/Build/check-coverage.php 95 .Build/log/coverage/clover-unit.xml .Build/log/coverage/clover-functional.xml"
     ],
     "test:coverage:functional": "phpunit -c Tests/Build/FunctionalTests.xml --fail-on-empty-test-suite --coverage-text --colors=never --coverage-html .Build/log/coverage/html/functional",
     "test:coverage:unit": "phpunit -c Tests/Build/UnitTests.xml --fail-on-empty-test-suite --coverage-text --colors=never --coverage-html .Build/log/coverage/html/unit",
@@ -134,7 +134,7 @@
     "test": "Run all configured test suites",
     "test:coverage": "Run unit tests with HTML coverage report",
     "test:coverage-clover": "Run unit tests with Clover coverage report",
-    "test:coverage:check": "Run unit and functional tests with coverage and fail if the combined line coverage is below 90 %",
+    "test:coverage:check": "Run unit and functional tests with coverage and fail if the combined line coverage is below the threshold",
     "test:coverage:functional": "Run functional tests with text and HTML coverage report",
     "test:coverage:unit": "Run unit tests with text and HTML coverage report",
     "test:functional": "Run functional tests for the extension",
