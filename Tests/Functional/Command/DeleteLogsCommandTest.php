@@ -198,6 +198,11 @@ class DeleteLogsCommandTest extends FunctionalTestCase
             'subdirectory of var/log' => ['var/log/archive', 'log/archive'],
             'var/log with trailing slash' => ['var/log/', 'log'],
             'other directory below var' => ['var/delete-logs-test', 'delete-logs-test'],
+            'var itself' => ['var', ''],
+            'var with trailing slash' => ['var/', ''],
+            'var/../var/log (var path ends with var)' => ['var/../var/log', 'log'],
+            'var/log with backslash' => ['var\\log', 'log'],
+            'var/log with leading ./' => ['./var/log', 'log'],
         ];
     }
 
@@ -210,8 +215,8 @@ class DeleteLogsCommandTest extends FunctionalTestCase
     #[DataProvider('varDirectoryDataProvider')]
     public function varDirectoryIsResolvedAgainstVarPath(string $directory, string $pathBelowVarPath): void
     {
-        $varDirectory = Environment::getVarPath() . '/' . $pathBelowVarPath;
-        $publicDirectory = Environment::getPublicPath() . '/' . rtrim($directory, '/');
+        $varDirectory = rtrim(Environment::getVarPath() . '/' . $pathBelowVarPath, '/');
+        $publicDirectory = PathUtility::getCanonicalPath(Environment::getPublicPath() . '/' . $directory);
         self::assertNotSame($varDirectory, $publicDirectory);
         $fileName = 'delete-logs-test.log';
         $createdVarDirectory = $this->findFirstMissingDirectory($varDirectory);
@@ -243,6 +248,54 @@ class DeleteLogsCommandTest extends FunctionalTestCase
         self::assertSame(Command::SUCCESS, $exitCode, $tester->getDisplay());
         self::assertFalse($varFileExists, 'File below the var path was not deleted');
         self::assertTrue($publicFileExists, 'File below the public path was deleted');
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function directoryLeavingVarPathDataProvider(): array
+    {
+        return [
+            'var/..' => ['var/..', ''],
+            'var/../ with trailing slash' => ['var/../', ''],
+            'var/./..' => ['var/./..', ''],
+            'var/log/../..' => ['var/log/../..', ''],
+            './var/..' => ['./var/..', ''],
+            'var\\.. with backslash' => ['var\\..', ''],
+            'var/.. with leading space' => [' var/..', ''],
+            'var/../ directory below public path' => ['var/../' . self::LOG_DIRECTORY, self::LOG_DIRECTORY],
+        ];
+    }
+
+    /**
+     * A directory starting with `var/` must stay inside the var path. Before,
+     * `var/..` resolved to the public path and `var/../fileadmin/logs` to
+     * `<public path>/fileadmin/logs`.
+     */
+    #[Test]
+    #[DataProvider('directoryLeavingVarPathDataProvider')]
+    public function varDirectoryLeavingVarPathIsRejected(string $directory, string $pathBelowPublicPath): void
+    {
+        $baseName = 'delete-logs-test-' . bin2hex(random_bytes(8)) . '.log';
+        $fileName = rtrim(Environment::getPublicPath() . '/' . $pathBelowPublicPath, '/') . '/' . $baseName;
+        file_put_contents($fileName, 'log');
+        touch($fileName, time() - 100 * 86400);
+        $tester = $this->createCommandTester();
+
+        try {
+            $exitCode = $tester->execute([
+                AgeArgument::NAME => '30',
+                DirectoryArgument::NAME => $directory,
+                FilePatternArgument::NAME => '/^' . preg_quote($baseName, '/') . '$/',
+            ]);
+            $fileExists = file_exists($fileName);
+        } finally {
+            @unlink($fileName);
+        }
+
+        self::assertSame(Command::FAILURE, $exitCode, $tester->getDisplay());
+        self::assertStringContainsString('Invalid log file path', $tester->getDisplay());
+        self::assertTrue($fileExists, 'File outside of the var path was deleted');
     }
 
     /**

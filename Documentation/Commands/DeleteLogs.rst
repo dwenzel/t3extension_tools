@@ -73,6 +73,12 @@ The ``directory`` argument is resolved as follows:
 
 A trailing slash makes no difference: ``var/log/`` is the same as ``var/log``.
 
+A path that starts with ``var/`` must stay inside the ``var`` path: ``.`` and
+``..`` are resolved against it, so ``var/log/../cache`` is the same as
+``var/cache``. A path that leads out of it, e.g. ``var/..`` or
+``var/../fileadmin``, is rejected with ``Invalid log file path`` and exit code
+``1``.
+
 ``var`` alone is the whole ``var`` directory. Only the files directly in it
 that match the pattern are deleted; subdirectories like :file:`cache` or
 :file:`log` and their content are not touched.
