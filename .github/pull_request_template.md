@@ -30,7 +30,7 @@ Brief description of the changes in this pull request.
 ## Documentation
 
 - [ ] Updated README.md (if applicable)
-- [ ] Updated docs/ (if applicable)
+- [ ] Updated Documentation/ (if applicable)
 - [ ] Updated CLAUDE.md (if applicable)
 - [ ] Added inline code documentation
 

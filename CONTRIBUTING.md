@@ -75,7 +75,7 @@ under `archive/` (for example `archive/develop`).
    changelog entries (see [Commit messages](#commit-messages) and
    [ChangeLog](#changelog)). For a breaking change, prefix the commit message
    with `[!!!]` and describe the migration in the upgrade notes
-   (`docs/UpgradeTo{major}.md`).
+   (`Documentation/Upgrade/UpgradeTo{major}.rst`).
 4. Run the tests and linters locally (see
    [Running tests locally](#running-tests-locally)).
 5. Open a pull request into the target branch and reference the issue
@@ -207,7 +207,7 @@ so no database server is needed. The coverage reports are written to
 `.Build/log/coverage/html/`. With Xdebug set `XDEBUG_MODE=coverage`.
 
 A DDEV environment is included as well; see
-[Running the Tests](docs/Development.md#running-the-tests).
+[Running the Tests](Documentation/Contributing/Development.rst#running-the-tests).
 
 ### Quality tools
 
