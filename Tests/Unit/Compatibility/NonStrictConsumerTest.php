@@ -56,7 +56,7 @@ class NonStrictConsumerTest extends TestCase
     }
 
     #[Test]
-    public function upgradeWizardDescriptionIsConverted(): void
+    public function upgradeWizardTitleDescriptionAndPrerequisitesAreConverted(): void
     {
         $wizard = new IntConstantUpgradeWizard();
 

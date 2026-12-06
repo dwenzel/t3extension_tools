@@ -120,7 +120,7 @@ has moved from EXT:install (TYPO3 13) to EXT:core (TYPO3 14).
 ------------------------
 
 ``DWenzel\T3extensionTools\Command\ExampleUpgradeWizard`` uses
-``UpgradeWizardTrait`` and the attribute
-``#[UpgradeWizard('t3extensionTools_exampleUpgradeWizard')]``. It is now
-registered as an upgrade wizard in installations that use this extension.
-``updateNecessary()`` returns ``false``, so the wizard never changes data.
+``UpgradeWizardTrait``. It is an example only and is not registered as an
+upgrade wizard, so it does not appear in installations that use this
+extension. Its docblock shows the ``#[UpgradeWizard]`` attribute that a real
+wizard needs.

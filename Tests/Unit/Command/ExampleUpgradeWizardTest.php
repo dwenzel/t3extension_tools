@@ -16,7 +16,6 @@ use DWenzel\T3extensionTools\Command\ExampleUpgradeWizard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use TYPO3\CMS\Install\Attribute\UpgradeWizard;
 use TYPO3\CMS\Install\Updates\DatabaseUpdatedPrerequisite;
 use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
 
@@ -29,13 +28,9 @@ class ExampleUpgradeWizardTest extends TestCase
     }
 
     #[Test]
-    public function isRegisteredByUpgradeWizardAttribute(): void
+    public function hasNoAttributeToRegisterIt(): void
     {
-        $attributes = (new \ReflectionClass(ExampleUpgradeWizard::class))
-            ->getAttributes(UpgradeWizard::class);
-
-        self::assertCount(1, $attributes);
-        self::assertSame(ExampleUpgradeWizard::IDENTIFIER, $attributes[0]->newInstance()->identifier);
+        self::assertSame([], (new \ReflectionClass(ExampleUpgradeWizard::class))->getAttributes());
     }
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DWenzel\T3extensionTools\Command;
 
 use DWenzel\T3extensionTools\Traits\Upgrade\UpgradeWizardTrait;
-use TYPO3\CMS\Install\Attribute\UpgradeWizard;
 use TYPO3\CMS\Install\Updates\DatabaseUpdatedPrerequisite;
 use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
 
@@ -33,9 +32,18 @@ use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
  * This class serves as an example implementation and prevents PHPStan from
  * reporting unused traits.
  *
+ * This class is an example only and is not registered as an upgrade wizard,
+ * so it does not appear in installations that use this extension.
+ *
  * Usage in your extension:
  * 1. Copy this class to your extension
- * 2. Set a unique identifier in the #[UpgradeWizard] attribute
+ * 2. Register it with the #[UpgradeWizard] attribute and a unique identifier:
+ *
+ *    use TYPO3\CMS\Install\Attribute\UpgradeWizard;
+ *
+ *    #[UpgradeWizard('myExtension_myUpgradeWizard')]
+ *    final class MyUpgradeWizard implements UpgradeWizardInterface
+ *
  * 3. Update the constants (TITLE, DESCRIPTION, PRE_REQUISITES)
  * 4. Implement the executeUpdate() and updateNecessary() methods
  *
@@ -45,19 +53,13 @@ use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
  * needed. TYPO3 marks the wizard as done after executeUpdate() returned true,
  * unless the wizard implements RepeatableInterface.
  *
- * The attribute and interfaces from the namespace TYPO3\CMS\Install are used,
- * as they are available in TYPO3 13 and 14. TYPO3 14 deprecates them in favour
- * of TYPO3\CMS\Core\Attribute\UpgradeWizard and TYPO3\CMS\Core\Upgrades\*.
+ * The attribute and interfaces from the namespace TYPO3\CMS\Install are
+ * available in TYPO3 13 and 14. TYPO3 14 deprecates them in favour of
+ * TYPO3\CMS\Core\Attribute\UpgradeWizard and TYPO3\CMS\Core\Upgrades\*.
  */
-#[UpgradeWizard(self::IDENTIFIER)]
 final class ExampleUpgradeWizard implements UpgradeWizardInterface
 {
     use UpgradeWizardTrait;
-
-    /**
-     * Unique identifier of the wizard, used in the #[UpgradeWizard] attribute
-     */
-    public const IDENTIFIER = 't3extensionTools_exampleUpgradeWizard';
 
     /**
      * The wizard title shown in the upgrade wizard list
