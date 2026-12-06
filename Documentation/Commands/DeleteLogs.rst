@@ -90,6 +90,10 @@ rejected, also if ``lockRootPath`` contains the public directory or one of its
 parents. Use an absolute path for such a directory, see
 :ref:`upgrade-7-1-delete-logs-parent-paths`.
 
+The check compares path strings, as TYPO3 does. A symbolic link to a
+directory inside an allowed path is followed, even if its target is outside
+of the allowed paths.
+
 ..  _commands-delete-logs-age:
 
 How the age of a file is determined

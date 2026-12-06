@@ -264,9 +264,10 @@ its parents, a relative directory like ``..`` resolved to
 :file:`<public directory>/..` and was accepted.
 
 The directory is now checked with ``GeneralUtility::isAllowedAbsPath()`` only.
-This check includes the paths in ``lockRootPath`` and rejects paths that
-contain ``..``. Such a directory now ends with ``Invalid log file path`` and
-exit code ``1``, and no file is deleted. If you need a directory outside of
+This check includes the paths in ``lockRootPath``. Relative directories that
+lead out of the public directory, e.g. ``..`` or ``var/../..``, are rejected;
+absolute paths are normalised before the check. A rejected directory ends with
+``Invalid log file path`` and exit code ``1``, and no file is deleted. If you need a directory outside of
 the public directory, give its absolute path. Directories inside the project
 directory or inside a path in ``lockRootPath`` are accepted as before.
 
