@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Traits\Upgrade;
 
+use DWenzel\T3extensionTools\Utility\TypeConversion;
+
 /***************************************************************
  *  Copyright notice
  *
@@ -26,6 +28,8 @@ namespace DWenzel\T3extensionTools\Traits\Upgrade;
  *
  * Provides getDescription() method implementation for UpgradeWizardInterface.
  * Requires DESCRIPTION constant to be defined in the using class.
+ * Scalar constant values are converted to string, as they were before
+ * strict types were declared.
  */
 trait DescriptionTrait
 {
@@ -36,6 +40,6 @@ trait DescriptionTrait
      */
     public function getDescription(): string
     {
-        return static::DESCRIPTION;
+        return TypeConversion::scalarToString(static::DESCRIPTION);
     }
 }
