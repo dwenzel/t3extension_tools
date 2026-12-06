@@ -299,6 +299,43 @@ class PluginConfigurationParserTest extends TestCase
         }
     }
 
+    #[Test]
+    public function parseFileUsesParseYamlOfSubclass(): void
+    {
+        $subject = new class extends PluginConfigurationParser {
+            public function parseYaml(string $yamlContent): object
+            {
+                $result = parent::parseYaml($yamlContent);
+                assert($result instanceof PluginConfigurationInterface);
+
+                return new \ArrayObject(['pluginName' => $result->getPluginName()]);
+            }
+        };
+
+        $result = $subject->parseFile(self::FIXTURE_FILE);
+
+        self::assertInstanceOf(\ArrayObject::class, $result);
+        self::assertSame('First', $result['pluginName']);
+    }
+
+    #[Test]
+    public function subclassWithoutParentConstructorCallValidatesPluginType(): void
+    {
+        $subject = new class extends PluginConfigurationParser {
+            public function __construct() {}
+        };
+
+        $result = $subject->parseYaml($this->createYamlWithPluginType('CType'));
+
+        self::assertInstanceOf(PluginConfigurationInterface::class, $result);
+        self::assertSame('CType', $result->getPluginType());
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionCode(1796515201);
+
+        $subject->parseYaml($this->createYamlWithPluginType('unknown'));
+    }
+
     protected function createTypo3VersionStub(int $majorVersion): Typo3Version
     {
         $typo3Version = self::createStub(Typo3Version::class);

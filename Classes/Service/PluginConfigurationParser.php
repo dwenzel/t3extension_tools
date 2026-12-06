@@ -39,9 +39,21 @@ class PluginConfigurationParser
      */
     protected const PLUGIN_TYPE_LIST = 'list_type';
 
-    public function __construct(
-        private readonly Typo3Version $typo3Version = new Typo3Version(),
-    ) {}
+    /**
+     * Not readonly and nullable: subclasses with their own constructor
+     * which do not call parent::__construct() keep working.
+     */
+    private ?Typo3Version $typo3Version = null;
+
+    /**
+     * File currently parsed by parseFile(), used in error messages
+     */
+    private string $currentFilePath = '';
+
+    public function __construct(?Typo3Version $typo3Version = null)
+    {
+        $this->typo3Version = $typo3Version;
+    }
 
     /**
      * Parse a YAML plugin configuration file and return a plugin configuration object
@@ -60,7 +72,12 @@ class PluginConfigurationParser
         if ($content === false) {
             throw new \RuntimeException(sprintf('Plugin configuration file not readable: %s', $filePath), 1765032002);
         }
-        return $this->createConfiguration($content, $filePath);
+        $this->currentFilePath = $filePath;
+        try {
+            return $this->parseYaml($content);
+        } finally {
+            $this->currentFilePath = '';
+        }
     }
 
     /**
@@ -72,19 +89,10 @@ class PluginConfigurationParser
      */
     public function parseYaml(string $yamlContent): object
     {
-        return $this->createConfiguration($yamlContent);
-    }
-
-    /**
-     * @param string $source The file the content was read from, empty for plain YAML content
-     * @throws \RuntimeException
-     */
-    private function createConfiguration(string $yamlContent, string $source = ''): object
-    {
         $config = Yaml::parse($yamlContent);
 
         $this->validate($config);
-        $this->validatePluginType($config['plugin']['type'] ?? null, $source);
+        $this->validatePluginType($config['plugin']['type'] ?? null, $this->currentFilePath);
 
         // Create anonymous class implementing the required interfaces
         return new class ($config) implements PluginConfigurationInterface, PluginRegistrationInterface {
@@ -260,10 +268,15 @@ class PluginConfigurationParser
      */
     protected function getAllowedPluginTypes(): array
     {
-        if ($this->typo3Version->getMajorVersion() >= 14) {
+        if ($this->getTypo3Version()->getMajorVersion() >= 14) {
             return [ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT];
         }
 
         return [ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT, self::PLUGIN_TYPE_LIST];
+    }
+
+    private function getTypo3Version(): Typo3Version
+    {
+        return $this->typo3Version ??= new Typo3Version();
     }
 }
