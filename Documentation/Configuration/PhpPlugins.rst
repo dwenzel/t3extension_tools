@@ -160,8 +160,10 @@ values as for the ``type`` of YAML plugins (see
 *   Any other value, including an empty string, makes TYPO3 throw an
     exception while :file:`ext_localconf.php` is loaded, so TYPO3 cannot boot.
 
-``PluginRegistrationService`` registers every plugin as a content element
-(``CType``), regardless of ``pluginType``.
+``PluginRegistrationService`` does not pass ``pluginType`` to TYPO3. TYPO3 14
+adds every plugin as a content element (``CType``). TYPO3 13.4 uses the type
+that ``configurePlugin()`` stored for the plugin, and ``list_type`` if the
+plugin is not configured.
 
 Registration Configuration
 --------------------------

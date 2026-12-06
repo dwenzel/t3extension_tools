@@ -40,8 +40,9 @@ Running the Tests
 Unit and functional tests run with a local PHP, DDEV is not needed. The
 functional tests use SQLite (``pdo_sqlite``, set as default in
 :file:`Tests/Build/FunctionalTests.xml`), as in the ``Tests`` workflow. The
-test scripts target the TYPO3 version installed by Composer (TYPO3 14.3:
-``composer update -W --with typo3/cms-core:^14.3``).
+test scripts target the TYPO3 version installed by Composer. The repository
+has no :file:`composer.lock`, so ``composer install`` installs TYPO3 14.3; for
+TYPO3 13.4 run ``composer update -W --with typo3/cms-core:^13.4``.
 
 Optionally the tests run in the `DDEV <https://ddev.readthedocs.io/>`__
 environment of the repository (PHP 8.4). There the functional tests use the
