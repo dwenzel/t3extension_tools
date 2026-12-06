@@ -88,8 +88,8 @@ Tests and quality tools
     *   - ``composer sca:php``
         - PHPStan
 
-See :ref:`Development <development-running-the-tests>` for running the tests in
-DDEV.
+See :ref:`Development <development-running-the-tests>` for running the tests
+with a local PHP or in DDEV.
 
 ..  toctree::
     :titlesonly:

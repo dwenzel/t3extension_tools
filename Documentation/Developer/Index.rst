@@ -243,49 +243,150 @@ Basic Plugin Configuration
 ..  code-block:: php
 
     <?php
+
+    namespace MyVendor\MyExtension\Configuration;
+
     use DWenzel\T3extensionTools\Configuration\PluginConfigurationInterface;
     use DWenzel\T3extensionTools\Configuration\PluginConfigurationTrait;
+    use MyVendor\MyExtension\Controller\MyController;
+    use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
     class MyPluginConfiguration implements PluginConfigurationInterface
     {
         use PluginConfigurationTrait;
 
-        public function getPluginName(): string
-        {
-            return 'MyPlugin';
-        }
-
-        public function getControllerActions(): array
-        {
-            return [
-                'MyController' => 'list,show,detail'
-            ];
-        }
+        // The trait reads these properties, all of them must be set
+        protected string $extensionName = 'MyExtension';
+        protected string $pluginName = 'MyPlugin';
+        protected string $pluginType = ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT;
+        protected array $controllerActions = [
+            MyController::class => 'list,show,detail',
+        ];
+        protected array $nonCacheableControllerActions = [];
     }
+
+..  code-block:: yaml
+    :caption: EXT:my_extension/Configuration/Services.yaml
+
+    services:
+      MyVendor\MyExtension\Configuration\MyPluginConfiguration:
+        tags:
+          - name: 't3extensionTools.pluginConfiguration'
+
+See :ref:`Class-Based Plugin Configuration <configuration-php-plugins>` for
+plugins that are also registered in the backend.
 
 Console Command with Arguments and Options
 ------------------------------------------
 
+The command does not configure its arguments and options itself.
+`ConfigureTrait`_ implements ``configure()``: it sets description and help
+from the constants ``MESSAGE_DESCRIPTION_COMMAND`` and
+``MESSAGE_HELP_COMMAND`` and adds the arguments from ``getArguments()``
+(`ArgumentAwareInterface`_) and the options from ``getOptions()``
+(`OptionAwareInterface`_). `ArgumentAwareTrait`_ and `OptionAwareTrait`_
+return the static properties ``$argumentsToConfigure`` and
+``$optionsToConfigure``. Each entry is the name of a class implementing
+`InputArgumentInterface`_ or `InputOptionInterface`_.
+
 ..  code-block:: php
 
     <?php
+
+    namespace MyVendor\MyExtension\Command;
+
     use DWenzel\T3extensionTools\Command\ArgumentAwareInterface;
     use DWenzel\T3extensionTools\Command\OptionAwareInterface;
     use DWenzel\T3extensionTools\Traits\Command\ArgumentAwareTrait;
+    use DWenzel\T3extensionTools\Traits\Command\ConfigureTrait;
     use DWenzel\T3extensionTools\Traits\Command\OptionAwareTrait;
+    use MyVendor\MyExtension\Command\Argument\NameArgument;
+    use MyVendor\MyExtension\Command\Option\GreetingOption;
     use Symfony\Component\Console\Command\Command;
+    use Symfony\Component\Console\Input\InputInterface;
+    use Symfony\Component\Console\Output\OutputInterface;
 
     class MyCommand extends Command implements ArgumentAwareInterface, OptionAwareInterface
     {
-        use ArgumentAwareTrait, OptionAwareTrait;
+        use ArgumentAwareTrait;
+        use ConfigureTrait;
+        use OptionAwareTrait;
 
-        protected function configure(): void
+        public const MESSAGE_DESCRIPTION_COMMAND = 'Greets someone';
+        public const MESSAGE_HELP_COMMAND = 'Prints a greeting for the given name';
+
+        protected static array $argumentsToConfigure = [
+            NameArgument::class,
+        ];
+
+        protected static array $optionsToConfigure = [
+            GreetingOption::class,
+        ];
+
+        protected function execute(InputInterface $input, OutputInterface $output): int
         {
-            $this->setDescription('My custom command');
-            $this->configureArguments();
-            $this->configureOptions();
+            $output->writeln(
+                $input->getOption(GreetingOption::NAME) . ' ' . $input->getArgument(NameArgument::NAME)
+            );
+            return Command::SUCCESS;
         }
     }
+
+Arguments and options are classes with constants, the traits
+`InputArgumentTrait`_ and `InputOptionTrait`_ provide the static methods of
+the interfaces:
+
+..  code-block:: php
+
+    <?php
+
+    namespace MyVendor\MyExtension\Command\Argument;
+
+    use DWenzel\T3extensionTools\Command\Argument\InputArgumentInterface;
+    use DWenzel\T3extensionTools\Traits\Command\Argument\InputArgumentTrait;
+    use Symfony\Component\Console\Input\InputArgument;
+
+    class NameArgument implements InputArgumentInterface
+    {
+        use InputArgumentTrait;
+
+        public const NAME = 'name';
+        public const DESCRIPTION = 'Name to greet';
+        public const MODE = InputArgument::REQUIRED;
+        public const DEFAULT = null;
+    }
+
+..  code-block:: php
+
+    <?php
+
+    namespace MyVendor\MyExtension\Command\Option;
+
+    use DWenzel\T3extensionTools\Command\Option\InputOptionInterface;
+    use DWenzel\T3extensionTools\Traits\Command\Option\InputOptionTrait;
+    use Symfony\Component\Console\Input\InputOption;
+
+    class GreetingOption implements InputOptionInterface
+    {
+        use InputOptionTrait;
+
+        public const NAME = 'greeting';
+        public const SHORTCUT = 'g';
+        public const DESCRIPTION = 'Greeting to use';
+        public const MODE = InputOption::VALUE_REQUIRED;
+        public const DEFAULT = 'Hello';
+    }
+
+The command is registered with the ``console.command`` tag:
+
+..  code-block:: yaml
+    :caption: EXT:my_extension/Configuration/Services.yaml
+
+    services:
+      MyVendor\MyExtension\Command\MyCommand:
+        tags:
+          - name: 'console.command'
+            command: 'my-extension:greet'
 
 Upgrade Wizard
 --------------

@@ -10,8 +10,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Provides reusable tools and patterns for TYPO3 extension development
 
 ## Build Commands
-- Run tests: `composer test` or `phpunit -c Tests/Build/UnitTests.xml`
-- Run single test: `phpunit -c Tests/Build/UnitTests.xml --filter TestName`
+- Run tests: `composer test` (unit and functional), `composer test:unit`, `composer test:functional`
+- Functional tests use SQLite (`pdo_sqlite`) by default, DDEV is not needed
+- Run single test: `.Build/bin/phpunit -c Tests/Build/UnitTests.xml --filter TestName`
 - Install dependencies: `composer install`
 - Autoload generation: `composer dump-autoload`
 
@@ -68,8 +69,8 @@ The extension follows a modular, trait-based architecture providing reusable com
 ## Usage Patterns
 This extension is designed to be used as a dependency in other TYPO3 extensions:
 
-1. **Plugin Registration**: Use `PluginConfigurationInterface` and `PluginRegistrationInterface` with corresponding traits
-2. **Console Commands**: Extend command classes and use argument/option traits
+1. **Plugin Registration**: Use `PluginConfigurationInterface` and `PluginRegistrationInterface` with corresponding traits; set `$extensionName`, `$pluginName`, `$pluginType`, `$controllerActions`, `$nonCacheableControllerActions` and tag the class with `t3extensionTools.pluginConfiguration` (plus `t3extensionTools.pluginRegistration` for backend registration)
+2. **Console Commands**: Extend `Symfony\Component\Console\Command\Command`, implement `ArgumentAwareInterface`/`OptionAwareInterface` and use `ConfigureTrait`, which adds the arguments/options from `getArguments()`/`getOptions()` (static `$argumentsToConfigure`/`$optionsToConfigure`); register with the `console.command` tag
 3. **Configuration**: `SettingsInterface` is a class with constants (extension key, array keys), not an interface; reference or extend it
 4. **Upgrade Wizards**: Use upgrade wizard traits for TYPO3 version migrations
 

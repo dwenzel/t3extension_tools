@@ -32,6 +32,7 @@ To configure a plugin, create a class that implements the
 
     use DWenzel\T3extensionTools\Configuration\PluginConfigurationInterface;
     use DWenzel\T3extensionTools\Configuration\PluginConfigurationTrait;
+    use MyVendor\MyExtension\Controller\MyController;
     use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
     class MyPluginConfiguration implements PluginConfigurationInterface
@@ -43,13 +44,18 @@ To configure a plugin, create a class that implements the
         protected string $pluginType = ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT; // or ExtensionUtility::PLUGIN_TYPE_PLUGIN
 
         protected array $controllerActions = [
-            'MyController' => 'list,show,search'
+            MyController::class => 'list,show,search',
         ];
 
         protected array $nonCacheableControllerActions = [
-            'MyController' => 'search'
+            MyController::class => 'search',
         ];
     }
+
+``PluginConfigurationTrait`` returns the properties ``extensionName``,
+``pluginName``, ``pluginType``, ``controllerActions`` and
+``nonCacheableControllerActions``. All of them must be declared, use an empty
+array if no action is non-cacheable.
 
 ..  _configuration-php-plugins-registration:
 
@@ -69,6 +75,7 @@ If you want your plugin to appear in the TYPO3 backend, implement the
     use DWenzel\T3extensionTools\Configuration\PluginConfigurationTrait;
     use DWenzel\T3extensionTools\Configuration\PluginRegistrationInterface;
     use DWenzel\T3extensionTools\Configuration\PluginRegistrationTrait;
+    use MyVendor\MyExtension\Controller\MyController;
     use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
     class MyPluginRegistration implements PluginRegistrationInterface
@@ -81,11 +88,11 @@ If you want your plugin to appear in the TYPO3 backend, implement the
         protected string $pluginType = ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT;
 
         protected array $controllerActions = [
-            'MyController' => 'list,show,search'
+            MyController::class => 'list,show,search',
         ];
 
         protected array $nonCacheableControllerActions = [
-            'MyController' => 'search'
+            MyController::class => 'search',
         ];
 
         // Registration properties
@@ -122,11 +129,13 @@ Basic Configuration
           ``ExtensionUtility::PLUGIN_TYPE_PLUGIN``
 
     *   - ``controllerActions``
-        - Array mapping controller names to comma-separated action lists
+        - Array mapping fully qualified controller class names to
+          comma-separated action lists (action names without the ``Action``
+          suffix)
 
     *   - ``nonCacheableControllerActions``
-        - Array mapping controller names to comma-separated non-cacheable
-          action lists
+        - Array mapping fully qualified controller class names to
+          comma-separated non-cacheable action lists (may be empty)
 
 Registration Configuration
 --------------------------
@@ -157,9 +166,18 @@ Registration Configuration
 Using the Configuration Classes
 ===============================
 
-The extension automatically finds and uses classes that implement these
-interfaces. To make your classes available to the service, tag them in your
-:file:`Services.yaml` file:
+The services of this extension receive the plugin classes through service
+tags. Tag your classes in the :file:`Services.yaml` file of your extension:
+
+*   ``t3extensionTools.pluginConfiguration``: the
+    ``PluginConfigurationService`` configures the plugin for Extbase
+    (``ExtensionUtility::configurePlugin()``).
+*   ``t3extensionTools.pluginRegistration``: the
+    ``PluginRegistrationService`` registers the plugin in the backend
+    (``ExtensionUtility::registerPlugin()``) and adds its FlexForm.
+
+A class implementing ``PluginRegistrationInterface`` needs both tags, the
+registration tag alone does not configure the plugin for the frontend:
 
 ..  code-block:: yaml
     :caption: EXT:my_extension/Configuration/Services.yaml
@@ -172,14 +190,16 @@ interfaces. To make your classes available to the service, tag them in your
 
       MyVendor\MyExtension\Configuration\MyPluginConfiguration:
         tags:
-          - 't3extensionTools.pluginConfiguration'
+          - name: 't3extensionTools.pluginConfiguration'
 
       MyVendor\MyExtension\Configuration\MyPluginRegistration:
         tags:
-          - 't3extensionTools.pluginRegistration'
+          - name: 't3extensionTools.pluginConfiguration'
+          - name: 't3extensionTools.pluginRegistration'
 
-The configuration and registration services provided by this extension will
-automatically process your plugin classes and register them with TYPO3.
+The functional test ``Tests/Functional/Service/PluginRegistrationTest.php``
+covers this pattern with the fixture extension ``test_plugins``
+(``Tests/Functional/Fixtures/Extensions/test_plugins/``).
 
 ..  _configuration-php-plugins-benefits:
 
