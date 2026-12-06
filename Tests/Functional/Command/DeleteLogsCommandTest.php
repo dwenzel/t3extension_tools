@@ -188,6 +188,58 @@ class DeleteLogsCommandTest extends FunctionalTestCase
     }
 
     /**
+     * @return array<string, array{string, string}>
+     */
+    public static function varDirectoryDataProvider(): array
+    {
+        return [
+            'subdirectory of var/log' => ['var/log/archive', 'log/archive'],
+            'var/log with trailing slash' => ['var/log/', 'log'],
+            'other directory below var' => ['var/delete-logs-test', 'delete-logs-test'],
+        ];
+    }
+
+    /**
+     * Relative directories starting with `var/` are resolved against the var path.
+     * A file with the same name below the public path must be kept. In the
+     * test instance, the var path (typo3temp/var) differs from public/var.
+     */
+    #[Test]
+    #[DataProvider('varDirectoryDataProvider')]
+    public function varDirectoryIsResolvedAgainstVarPath(string $directory, string $pathBelowVarPath): void
+    {
+        $varDirectory = Environment::getVarPath() . '/' . $pathBelowVarPath;
+        $publicDirectory = Environment::getPublicPath() . '/' . rtrim($directory, '/');
+        self::assertNotSame($varDirectory, $publicDirectory);
+        $fileName = 'delete-logs-test.log';
+        foreach ([$varDirectory, $publicDirectory] as $path) {
+            if (!is_dir($path)) {
+                mkdir($path, 0777, true);
+            }
+            file_put_contents($path . '/' . $fileName, 'log');
+            touch($path . '/' . $fileName, time() - 100 * 86400);
+        }
+        $tester = $this->createCommandTester();
+
+        try {
+            $exitCode = $tester->execute([
+                AgeArgument::NAME => '30',
+                DirectoryArgument::NAME => $directory,
+                FilePatternArgument::NAME => '/^delete-logs-test\.log$/',
+            ]);
+            $varFileExists = file_exists($varDirectory . '/' . $fileName);
+            $publicFileExists = file_exists($publicDirectory . '/' . $fileName);
+        } finally {
+            @unlink($varDirectory . '/' . $fileName);
+            $this->removeDirectory(Environment::getPublicPath() . '/var');
+        }
+
+        self::assertSame(Command::SUCCESS, $exitCode, $tester->getDisplay());
+        self::assertFalse($varFileExists, 'File below the var path was not deleted');
+        self::assertTrue($publicFileExists, 'File below the public path was deleted');
+    }
+
+    /**
      * @return array<string, array{array<string, string>, int, string}>
      */
     public static function invalidInputDataProvider(): array
