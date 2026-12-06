@@ -74,11 +74,12 @@ trait ExecuteSqlTrait
     {
         $connectionName = (string)$input->getOption(self::OPTION_CONNECTION);
 
-        $this->io->comment(self::MESSAGE_STARTING);
+        // scalar values are converted like before strict types were declared
+        $this->io->comment(TypeConversion::scalarToString(self::MESSAGE_STARTING));
         $connectionPool = GeneralUtility::makeInstance(ConnectionPool::class);
 
         if (!in_array($connectionName, $connectionPool->getConnectionNames(), true)) {
-            $this->io->error(self::ERROR_MISSING_CONNECTION);
+            $this->io->error(TypeConversion::scalarToString(self::ERROR_MISSING_CONNECTION));
             return 1_641_390_076;
         }
 
@@ -99,11 +100,11 @@ trait ExecuteSqlTrait
                 $connection->executeStatement($statement);
             }
         } catch (DbalException $exception) {
-            $this->io->error([self::ERROR_SQL_EXECUTION_FAILED, $exception->getMessage()]);
+            $this->io->error([TypeConversion::scalarToString(self::ERROR_SQL_EXECUTION_FAILED), $exception->getMessage()]);
             return 1_641_390_086;
         }
 
-        $this->io->success(self::MESSAGE_SUCCESS);
+        $this->io->success(TypeConversion::scalarToString(self::MESSAGE_SUCCESS));
         return 0;
     }
 

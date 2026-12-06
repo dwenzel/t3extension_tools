@@ -10,6 +10,7 @@ use DWenzel\T3extensionTools\Command\Argument\FilePatternArgument;
 use DWenzel\T3extensionTools\Traits\Command\ArgumentAwareTrait;
 use DWenzel\T3extensionTools\Traits\Command\ConfigureTrait;
 use DWenzel\T3extensionTools\Traits\Command\InitializeTrait;
+use DWenzel\T3extensionTools\Utility\TypeConversion;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -84,7 +85,8 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
             return self::INVALID;
         }
 
-        $this->io->comment(static::MESSAGE_STARTING);
+        // a subclass may override the message with another scalar type
+        $this->io->comment(TypeConversion::scalarToString(static::MESSAGE_STARTING));
 
         $absDirectoryPath = $this->determineAbsoluteDirectoryPath($input);
         if (
