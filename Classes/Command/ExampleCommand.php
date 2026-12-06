@@ -37,7 +37,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Example command: executes the SQL file SQL_FILE_PATH, which contains a
  * comment only.
  *
- * Running the command prints a deprecation notice and triggers
+ * Running the command prints a deprecation notice to stderr and triggers
  * E_USER_DEPRECATED.
  *
  * @deprecated since 7.1, will be removed in 8.0. Use
@@ -96,7 +96,7 @@ class ExampleCommand extends Command implements ArgumentAwareInterface, OptionAw
             . ' is deprecated since t3extension_tools 7.1 and will be removed in 8.0.'
             . ' Use ' . ExecuteSqlTrait::class . ' in a command of your own instead.';
         trigger_error($message, E_USER_DEPRECATED);
-        $this->io->warning($message);
+        $this->io->getErrorStyle()->warning($message);
 
         return $this->executeSql($input, $output);
     }

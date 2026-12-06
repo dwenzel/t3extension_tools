@@ -190,9 +190,9 @@ The command ``t3extension-tools:example`` executes
 :file:`EXT:t3extension_tools/Resources/Private/SQL/example.sql`, which
 contains a comment only. When it runs, it prints a deprecation notice and
 triggers ``E_USER_DEPRECATED``, so TYPO3 writes an entry to the deprecation
-log, if that log is enabled. The notice is written to standard output, like
-the other messages of the command, and is not shown with ``--quiet``. Its
-exit codes are unchanged.
+log, if that log is enabled. The notice is written to standard error, so the
+standard output of the command is unchanged. Like the other messages of the
+command, it is not shown with ``--quiet``. Its exit codes are unchanged.
 
 Remove calls of the command from scripts (it is not schedulable, so no
 scheduler task uses it). A class that extends ``ExampleCommand`` has to

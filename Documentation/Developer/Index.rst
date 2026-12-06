@@ -44,12 +44,14 @@ Namespace: ``DWenzel\T3extensionTools\Command\``
     *   - `ArgumentAwareInterface`_
         - `ArgumentAwareTrait`_
         - Commands that accept arguments
-        - `ExampleCommand`_
+        - `ExampleCommand`_ (deprecated, see
+          :ref:`upgrade-7-1-example-command`)
 
     *   - `OptionAwareInterface`_
         - `OptionAwareTrait`_
         - Commands that accept options
-        - `ExampleCommand`_
+        - `ExampleCommand`_ (deprecated, see
+          :ref:`upgrade-7-1-example-command`)
 
     *   - `StatusAwareInterface`_
         - \-
@@ -145,11 +147,13 @@ Namespace: ``DWenzel\T3extensionTools\Traits\Command\``
 
     *   - `ConfigureTrait`_
         - Command configuration helpers
-        - `ExampleCommand`_
+        - `ExampleCommand`_ (deprecated, see
+          :ref:`upgrade-7-1-example-command`)
 
     *   - `ExecuteSqlTrait`_
         - Executes an SQL file through Doctrine DBAL
-        - `ExampleCommand`_
+        - `ExampleCommand`_ (deprecated, see
+          :ref:`upgrade-7-1-example-command`)
 
     *   - `InitializeTrait`_
         - Command initialization
@@ -486,7 +490,8 @@ Development Guidelines
 ..  Update traits
 ..  _DescribableTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Update/DescribableTrait.php
 
-..  Example classes
+..  Example classes. ExampleCommand is deprecated since 7.1 and will be
+..  removed in 8.0, see upgrade-7-1-example-command.
 ..  _ExampleCommand: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Command/ExampleCommand.php
 ..  _ExampleOption: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Command/Option/ExampleOption.php
 ..  _ConnectionOption: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Command/Option/ConnectionOption.php
