@@ -164,8 +164,6 @@ class PluginConfigurationParserTest extends TestCase
             'plugin name is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: ['a']"],
             'controller actions are not a map' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\n  controllerActions: 'list'"],
             'registration section is not a map' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\nregistration: 'x'"],
-            'registration title is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\nregistration:\n  title: ['a']"],
-            'registration flexForm is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\nregistration:\n  flexForm:\n    a: 'b'"],
         ];
     }
 
@@ -174,6 +172,27 @@ class PluginConfigurationParserTest extends TestCase
     public function parseYamlThrowsExceptionForInvalidContent(string $yaml): void
     {
         $this->expectException(\RuntimeException::class);
+
+        $this->subject->parseYaml($yaml);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidRegistrationValueDataProvider(): array
+    {
+        return [
+            'registration title is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\nregistration:\n  title: ['a']"],
+            'registration flexForm is not a string' => ["plugin:\n  extensionName: 'TestExtension'\n  name: 'TestPlugin'\nregistration:\n  flexForm:\n    a: 'b'"],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('invalidRegistrationValueDataProvider')]
+    public function parseYamlThrowsExceptionForNonScalarRegistrationValue(string $yaml): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionCode(1765032001);
 
         $this->subject->parseYaml($yaml);
     }

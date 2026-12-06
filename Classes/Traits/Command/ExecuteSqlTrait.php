@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace DWenzel\T3extensionTools\Traits\Command;
 
 use Doctrine\DBAL\Exception as DbalException;
+
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use DWenzel\T3extensionTools\Utility\TypeConversion;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -110,7 +112,7 @@ trait ExecuteSqlTrait
      */
     protected function getSqlFilePath(): string
     {
-        return static::SQL_FILE_PATH;
+        return TypeConversion::scalarToString(static::SQL_FILE_PATH);
     }
 
     /**

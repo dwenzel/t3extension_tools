@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace DWenzel\T3extensionTools\Traits\Command;
 
 use DWenzel\T3extensionTools\Command\Argument\InputArgumentInterface;
+
 use DWenzel\T3extensionTools\Command\ArgumentAwareInterface;
 use DWenzel\T3extensionTools\Command\Option\InputOptionInterface;
 use DWenzel\T3extensionTools\Command\OptionAwareInterface;
+use DWenzel\T3extensionTools\Utility\TypeConversion;
 
 /***************************************************************
  *  Copyright notice
@@ -32,8 +34,9 @@ trait ConfigureTrait
      */
     protected function configure(): void
     {
-        $this->setDescription(self::MESSAGE_DESCRIPTION_COMMAND);
-        $this->setHelp(self::MESSAGE_HELP_COMMAND);
+        // scalar values are converted like before strict types were declared
+        $this->setDescription(TypeConversion::scalarToString(self::MESSAGE_DESCRIPTION_COMMAND));
+        $this->setHelp(TypeConversion::scalarToString(self::MESSAGE_HELP_COMMAND));
 
         if ($this instanceof ArgumentAwareInterface) {
             foreach ($this->getArguments() as $argument) {

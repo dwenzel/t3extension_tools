@@ -4,21 +4,27 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Configuration;
 
+use DWenzel\T3extensionTools\Utility\TypeConversion;
+
+/**
+ * Scalar property values are converted to string, as they were before
+ * strict types were declared.
+ */
 trait PluginConfigurationTrait
 {
     public function getExtensionName(): string
     {
-        return $this->extensionName;
+        return TypeConversion::scalarToString($this->extensionName);
     }
 
     public function getPluginName(): string
     {
-        return $this->pluginName;
+        return TypeConversion::scalarToString($this->pluginName);
     }
 
     public function getPluginType(): string
     {
-        return $this->pluginType;
+        return TypeConversion::scalarToString($this->pluginType);
     }
 
     public function getNonCacheableControllerActions(): array

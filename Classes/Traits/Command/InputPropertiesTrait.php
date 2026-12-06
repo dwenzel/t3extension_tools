@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Traits\Command;
 
+use DWenzel\T3extensionTools\Utility\TypeConversion;
+
 /***************************************************************
  *  Copyright notice
  *
@@ -25,26 +27,29 @@ trait InputPropertiesTrait
     /**
      * Returns the constant DEFAULT. Scalar values are converted to string
      * (e.g. 90 to '90'), as they were before strict types were declared.
+     * This applies to name() and description() as well.
      */
     public static function defaultValue(): ?string
     {
-        $default = static::DEFAULT;
-
-        return is_scalar($default) ? (string)$default : $default;
+        return TypeConversion::scalarToString(static::DEFAULT);
     }
 
     public static function name(): string
     {
-        return static::NAME;
+        return TypeConversion::scalarToString(static::NAME);
     }
 
     public static function description(): string
     {
-        return static::DESCRIPTION;
+        return TypeConversion::scalarToString(static::DESCRIPTION);
     }
 
+    /**
+     * Returns the constant MODE. Numeric strings, floats and booleans are
+     * converted to int, as they were before strict types were declared.
+     */
     public static function mode(): ?int
     {
-        return static::MODE;
+        return TypeConversion::numericToInt(static::MODE);
     }
 }
