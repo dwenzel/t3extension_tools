@@ -12,7 +12,7 @@ plugin:
 
   # Plugin type (optional, default: 'CType')
   # Only 'CType' (content element) is supported in TYPO3 14.
-  # 'list_type' is deprecated in TYPO3 13 and throws an exception in TYPO3 14.
+  # 'list_type' is deprecated in TYPO3 13; in TYPO3 14 the file is skipped.
   # type: 'CType'
 
   # Controller actions (optional for the parser, needed to render anything)

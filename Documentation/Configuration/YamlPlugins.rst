@@ -169,9 +169,11 @@ default action of the plugin.
 Plugin type
 ~~~~~~~~~~~
 
-The parser accepts any string as ``type`` and passes it to
-``ExtensionUtility::configurePlugin()`` without checking it. What TYPO3 does
-with the value depends on the version:
+The parser accepts only the values that the installed TYPO3 version
+supports. The comparison is case-sensitive. A file with any other value is
+skipped and the error is logged (code 1796515201, see
+:ref:`configuration-yaml-plugins-validation`); the other files are
+processed.
 
 ..  list-table::
     :header-rows: 1
@@ -187,13 +189,10 @@ with the value depends on the version:
         - Plugin of the content element ``list`` (``list_type`` field);
           TYPO3 logs a deprecation. FlexForms of such plugins are not added (see
           :ref:`configuration-yaml-plugins-flexform`).
-        - ``InvalidArgumentException`` (1730801526)
+        - Rejected, the file is skipped
     *   - Any other value
-        - ``InvalidArgumentException`` (1289858856)
-        - ``InvalidArgumentException`` (1730801526)
-
-The exceptions are thrown by TYPO3 while :file:`ext_localconf.php` is loaded.
-They are not caught, so TYPO3 cannot boot until the file is fixed.
+        - Rejected, the file is skipped
+        - Rejected, the file is skipped
 
 Omit ``type`` or set it to ``CType``. ``list_type`` plugins are deprecated
 in TYPO3 13 and removed in TYPO3 14.
@@ -303,6 +302,13 @@ message. The logger channel is
         - 1763200003
         - ``type`` is set, but not a string
 
+    *   - ``"plugin.type" "<value>" is not supported in <file>. Allowed
+          values: "CType", "list_type"`` (TYPO3 13.4) or ``... Allowed
+          values: "CType"`` (TYPO3 14)
+        - 1796515201
+        - ``type`` is not supported by the installed TYPO3 version, see
+          :ref:`configuration-yaml-plugins-type`
+
     *   - ``"plugin.controllerActions" must be a map of controller class =>
           actions``
         - 1763200004
@@ -331,13 +337,11 @@ The parser does not check:
 *   whether ``controllerActions``, ``nonCacheableControllerActions`` and
     ``registration`` are maps rather than lists (the entries of a list in
     ``registration`` are ignored, a list of actions is passed to TYPO3),
-*   whether ``type`` is a supported value (see
-    :ref:`configuration-yaml-plugins-type`),
 *   whether a plugin name is used twice.
 
 Such errors surface in TYPO3 itself, either as an exception while
-:file:`ext_localconf.php` is loaded (not caught, see above) or when the
-plugin is rendered.
+:file:`ext_localconf.php` is loaded (not caught, TYPO3 cannot boot until the
+file is fixed) or when the plugin is rendered.
 
 ..  _configuration-yaml-plugins-benefits:
 
