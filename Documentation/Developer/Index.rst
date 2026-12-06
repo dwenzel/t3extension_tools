@@ -171,9 +171,17 @@ Namespace: ``DWenzel\T3extensionTools\Traits\Upgrade\``
         - Purpose
         - Interface Pattern
 
+    *   - `DatabaseConnectionAwareTrait`_
+        - Database connection management
+        - Migration tasks
+
     *   - `DescriptionTrait`_
         - Wizard descriptions
         - Upgrade wizards
+
+    *   - `MarkingDoneTrait`_
+        - Task completion tracking
+        - Update processes
 
     *   - `PrerequisitesTrait`_
         - Prerequisites checking
@@ -199,8 +207,9 @@ Namespace: ``DWenzel\T3extensionTools\Update\``
         - Purpose
         - Context
 
-    *   - `DatabaseConnectionAwareTrait`_
-        - Database connection management
+    *   - ``DatabaseConnectionAwareTrait``
+        - Deprecated since 7.1, use `DatabaseConnectionAwareTrait`_ from
+          ``Traits\Upgrade\``, see :ref:`upgrade-7-1-other-update-traits`
         - Migration tasks
 
     *   - `DescribableTrait`_
@@ -208,8 +217,9 @@ Namespace: ``DWenzel\T3extensionTools\Update\``
           `UpgradeWizardTrait`_, see :ref:`upgrade-7-1-describable-trait`)
         - Update wizards
 
-    *   - `MarkingDoneTrait`_
-        - Task completion tracking
+    *   - ``MarkingDoneTrait``
+        - Deprecated since 7.1, use `MarkingDoneTrait`_ from
+          ``Traits\Upgrade\``, see :ref:`upgrade-7-1-other-update-traits`
         - Update processes
 
 ..  _developer-service-components:
@@ -466,15 +476,15 @@ Development Guidelines
 ..  _PluginProcessorTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Service/PluginProcessorTrait.php
 
 ..  Upgrade traits
+..  _DatabaseConnectionAwareTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Traits/Upgrade/DatabaseConnectionAwareTrait.php
 ..  _DescriptionTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Traits/Upgrade/DescriptionTrait.php
+..  _MarkingDoneTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Traits/Upgrade/MarkingDoneTrait.php
 ..  _PrerequisitesTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Traits/Upgrade/PrerequisitesTrait.php
 ..  _TitleTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Traits/Upgrade/TitleTrait.php
 ..  _UpgradeWizardTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Traits/Upgrade/UpgradeWizardTrait.php
 
 ..  Update traits
-..  _DatabaseConnectionAwareTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Update/DatabaseConnectionAwareTrait.php
 ..  _DescribableTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Update/DescribableTrait.php
-..  _MarkingDoneTrait: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Update/MarkingDoneTrait.php
 
 ..  Example classes
 ..  _ExampleCommand: https://github.com/dwenzel/t3extension_tools/blob/main/Classes/Command/ExampleCommand.php
