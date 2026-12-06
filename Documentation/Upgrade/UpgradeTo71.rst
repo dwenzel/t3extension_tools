@@ -251,6 +251,13 @@ before, and absolute paths are used as given. The directory must still be an
 allowed path. If you have used a directory below :file:`public/var/`, give its
 absolute path instead.
 
+A directory starting with ``var/`` must stay inside the var path. Its
+``.`` and ``..`` segments are resolved against the var path, so
+``var/log/../cache`` and ``var/../var/log`` are accepted. A directory that
+leads out of the var path, e.g. ``var/..`` or ``var/../fileadmin``, is
+rejected with ``Invalid log file path`` and exit code ``1``, and no file is
+deleted. Use the absolute path for such a directory.
+
 ..  _upgrade-7-1-delete-logs-parent-paths:
 
 ``delete-logs``: relative paths out of the public directory
