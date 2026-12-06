@@ -1,0 +1,12 @@
+# TYPO3 13: the plugin is configured and registered, the FlexForm is ignored
+# (FlexForms need CType plugins) and a warning is logged.
+# TYPO3 14: the plugin type is not supported, the file is skipped.
+plugin:
+  extensionName: 'TestPlugins'
+  name: 'ListTypeFlexForm'
+  type: 'list_type'
+  controllerActions:
+    DWenzel\T3extensionTools\TestPlugins\Controller\ListController: 'list'
+registration:
+  title: 'YAML list_type plugin with FlexForm'
+  flexForm: 'FILE:EXT:test_plugins/Configuration/FlexForms/List.xml'

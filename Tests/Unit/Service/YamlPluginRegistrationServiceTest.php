@@ -11,6 +11,7 @@ use DWenzel\T3extensionTools\Service\PluginRegistrar;
 use DWenzel\T3extensionTools\Service\YamlPluginRegistrationService;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * $GLOBALS['TYPO3_CONF_VARS'], written by configurePlugins(), is restored
@@ -141,6 +142,105 @@ class YamlPluginRegistrationServiceTest extends TestCase
 
         (new YamlPluginRegistrationService($scanner, $parser, null, $registrar))->registerPlugins();
         (new YamlPluginRegistrationService($scanner, $parser, null, $registrar))->registerPlugins();
+    }
+
+    /**
+     * TYPO3 13 would not show the FlexForm of a "list_type" plugin. The
+     * plugin is registered without it, the warning names the file.
+     */
+    #[Test]
+    public function registerPluginsRegistersPluginAndLogsWarningNamingTheFileIfFlexFormIsIgnored(): void
+    {
+        $parser = self::createStub(PluginConfigurationParser::class);
+        $parser->method('parseFile')->willReturnCallback(fn(): object => $this->parsePlugin());
+        $registrar = $this->createMock(PluginRegistrar::class);
+        $registrar->method('ignoresFlexForm')->willReturn(true);
+        $registrar->expects($this->once())->method('register')->willReturn('testplugins_yamllist');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('error');
+        $logger->expects($this->once())
+            ->method('warning')
+            ->with(
+                sprintf(
+                    'FlexForm of plugin file %s is ignored. FlexForms need content element (CType) plugins, the plugin type is "list_type".',
+                    self::FILE_PATH
+                ),
+                ['path' => self::FILE_PATH]
+            );
+        $subject = new YamlPluginRegistrationService(
+            $this->createScannerStub([self::EXTENSION_KEY => [self::FILE_NAME]]),
+            $parser,
+            $logger,
+            $registrar,
+        );
+
+        $subject->registerPlugins();
+    }
+
+    /**
+     * Subclasses may return a list from findAndParsePluginConfigurations()
+     */
+    #[Test]
+    public function registerPluginsNamesPluginTypeInWarningIfFilePathIsUnknown(): void
+    {
+        $plugin = $this->parsePlugin();
+        $registrar = $this->createMock(PluginRegistrar::class);
+        $registrar->method('ignoresFlexForm')->willReturn(true);
+        $registrar->expects($this->once())->method('register')->willReturn('testplugins_yamllist');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())
+            ->method('warning')
+            ->with(
+                sprintf(
+                    'FlexForm of plugin %s is ignored. FlexForms need content element (CType) plugins, the plugin type is "list_type".',
+                    get_debug_type($plugin)
+                ),
+                ['plugin' => get_debug_type($plugin)]
+            );
+        $subject = new readonly class (
+            self::createStub(PluginConfigurationScanner::class),
+            self::createStub(PluginConfigurationParser::class),
+            $logger,
+            $registrar,
+            $plugin,
+        ) extends YamlPluginRegistrationService {
+            public function __construct(
+                PluginConfigurationScanner $scanner,
+                PluginConfigurationParser $parser,
+                LoggerInterface $logger,
+                PluginRegistrar $registrar,
+                private object $plugin,
+            ) {
+                parent::__construct($scanner, $parser, $logger, $registrar);
+            }
+
+            protected function findAndParsePluginConfigurations(): array
+            {
+                return [$this->plugin];
+            }
+        };
+
+        $subject->registerPlugins();
+    }
+
+    #[Test]
+    public function registerPluginsLogsNoWarningIfFlexFormIsNotIgnored(): void
+    {
+        $parser = self::createStub(PluginConfigurationParser::class);
+        $parser->method('parseFile')->willReturnCallback(fn(): object => $this->parsePlugin());
+        $registrar = $this->createMock(PluginRegistrar::class);
+        $registrar->method('ignoresFlexForm')->willReturn(false);
+        $registrar->expects($this->once())->method('register')->willReturn('testplugins_yamllist');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('warning');
+        $subject = new YamlPluginRegistrationService(
+            $this->createScannerStub([self::EXTENSION_KEY => [self::FILE_NAME]]),
+            $parser,
+            $logger,
+            $registrar,
+        );
+
+        $subject->registerPlugins();
     }
 
     protected function parsePlugin(): object

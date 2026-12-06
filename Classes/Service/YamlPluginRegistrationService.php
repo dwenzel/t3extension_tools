@@ -69,17 +69,42 @@ readonly class YamlPluginRegistrationService implements SingletonInterface
     }
 
     /**
-     * Register all plugins from YAML files
+     * Register all plugins from YAML files. If the FlexForm of a plugin is
+     * ignored (see PluginRegistrar::ignoresFlexForm()), a warning naming
+     * the file is logged.
      */
     public function registerPlugins(): void
     {
         $pluginConfigurations = $this->getPluginConfigurations();
 
-        foreach ($pluginConfigurations as $config) {
-            if ($config instanceof PluginRegistrationInterface) {
-                $this->registrar->register($config);
+        foreach ($pluginConfigurations as $source => $config) {
+            if (!$config instanceof PluginRegistrationInterface) {
+                continue;
             }
+            if ($this->registrar->ignoresFlexForm($config)) {
+                $this->logFlexFormIgnored($config, $source);
+            }
+            $this->registrar->register($config);
         }
+    }
+
+    /**
+     * Names the file if known. Subclasses may return a list from
+     * findAndParsePluginConfigurations(), then the plugin type is named.
+     */
+    private function logFlexFormIgnored(PluginRegistrationInterface $config, int|string $source): void
+    {
+        if (is_string($source)) {
+            $this->logger?->warning(
+                sprintf(PluginRegistrar::MESSAGE_FLEX_FORM_IGNORED, 'plugin file ' . $source),
+                ['path' => $source]
+            );
+            return;
+        }
+        $this->logger?->warning(
+            sprintf(PluginRegistrar::MESSAGE_FLEX_FORM_IGNORED, 'plugin ' . get_debug_type($config)),
+            ['plugin' => get_debug_type($config)]
+        );
     }
 
     /**
@@ -95,7 +120,7 @@ readonly class YamlPluginRegistrationService implements SingletonInterface
     /**
      * Find and parse all plugin configurations from YAML files
      *
-     * @return PluginConfigurationInterface[]|PluginRegistrationInterface[] Array of objects implementing PluginConfigurationInterface
+     * @return PluginConfigurationInterface[]|PluginRegistrationInterface[] Array of objects implementing PluginConfigurationInterface, keyed by file path
      */
     protected function findAndParsePluginConfigurations(): array
     {
@@ -107,7 +132,7 @@ readonly class YamlPluginRegistrationService implements SingletonInterface
                 try {
                     $filePath = $this->scanner->getPluginConfigurationPath($extensionKey, $fileName);
                     $pluginConfig = $this->parser->parseFile($filePath);
-                    $pluginConfigurations[] = $pluginConfig;
+                    $pluginConfigurations[$filePath] = $pluginConfig;
                 } catch (\Exception|UnknownPackageException $e) {
                     $this->logger?->error(
                         'Error parsing plugin configuration file.',

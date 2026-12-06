@@ -165,7 +165,8 @@ comparison is case-sensitive.
         - Content element (``CType``)
         - Content element (``CType``)
     *   - ``list_type``
-        - Plugin of the content element ``list``; TYPO3 logs a deprecation
+        - Plugin of the content element ``list``; TYPO3 logs a deprecation.
+          A FlexForm is ignored, see :ref:`configuration-php-plugins-flexform`
         - Rejected, the plugin is skipped
     *   - Any other value
         - Rejected, the plugin is skipped
@@ -200,6 +201,36 @@ Set ``pluginType`` to ``CType`` or leave it empty. ``list_type`` plugins are
 deprecated in TYPO3 13 and removed in TYPO3 14. The constant
 ``ExtensionUtility::PLUGIN_TYPE_PLUGIN`` does not exist in TYPO3 14.
 
+..  _configuration-php-plugins-flexform:
+
+FlexForm and plugin type
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+FlexForms need content element (``CType``) plugins. In TYPO3 13.4 the
+FlexForm is added to the record type of the plugin, which is its ``CType``.
+A ``list_type`` plugin uses the record type ``list``, so TYPO3 would not show
+its FlexForm. There is no registration path for ``list_type`` FlexForms.
+
+For a plugin class with ``pluginType`` ``list_type`` and a non-empty
+``getFlexForm()``, the FlexForm is ignored. The plugin is configured and
+registered as before and keeps working. ``PluginRegistrationService`` logs a
+warning with the plugin class, for example:
+
+..  code-block:: text
+
+    FlexForm of plugin MyVendor\MyExtension\Configuration\MyPluginRegistration
+    is ignored. FlexForms need content element (CType) plugins, the plugin
+    type is "list_type".
+
+To keep the FlexForm, change the plugin to a content element plugin
+(``CType``, or no type) and migrate the existing content elements from
+``CType`` ``list`` and ``list_type`` to the new ``CType``. TYPO3 provides
+the base class ``TYPO3\CMS\Install\Updates\AbstractListTypeToCTypeUpdate``
+for such an upgrade wizard (TYPO3 13.4; in TYPO3 14 it is
+``TYPO3\CMS\Core\Upgrades\AbstractListTypeToCTypeUpdate``).
+In TYPO3 14 a ``list_type`` plugin is rejected because of its type, see
+above.
+
 Registration Configuration
 --------------------------
 
@@ -222,7 +253,8 @@ Registration Configuration
         - Plugin group in the content element wizard
 
     *   - ``flexForm``
-        - Path to a FlexForm configuration file
+        - Path to a FlexForm configuration file. Needs a content element
+          (``CType``) plugin, see :ref:`configuration-php-plugins-flexform`
 
 ..  _configuration-php-plugins-services:
 

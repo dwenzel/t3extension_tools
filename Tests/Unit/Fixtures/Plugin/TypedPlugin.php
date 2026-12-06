@@ -9,7 +9,7 @@ use DWenzel\T3extensionTools\Configuration\PluginRegistrationInterface;
 use DWenzel\T3extensionTools\Configuration\PluginRegistrationTrait;
 
 /**
- * Plugin class with plugin type and name given to the constructor
+ * Plugin class with plugin type, name and FlexForm given to the constructor
  */
 class TypedPlugin implements PluginRegistrationInterface
 {
@@ -25,10 +25,10 @@ class TypedPlugin implements PluginRegistrationInterface
     protected string $pluginDescription = '';
     protected string $pluginIcon = '';
     protected string $pluginGroup = '';
-    protected string $flexForm = '';
 
     public function __construct(
         protected string $pluginType = '',
         protected string $pluginName = 'Typed',
+        protected string $flexForm = '',
     ) {}
 }

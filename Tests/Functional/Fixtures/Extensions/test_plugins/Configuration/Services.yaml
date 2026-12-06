@@ -21,3 +21,8 @@ services:
     tags:
       - name: 't3extensionTools.pluginConfiguration'
       - name: 't3extensionTools.pluginRegistration'
+
+  DWenzel\T3extensionTools\TestPlugins\Plugin\PhpListTypeFlexFormPlugin:
+    tags:
+      - name: 't3extensionTools.pluginConfiguration'
+      - name: 't3extensionTools.pluginRegistration'

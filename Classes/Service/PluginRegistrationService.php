@@ -47,6 +47,8 @@ class PluginRegistrationService
      * For each plugin a class implementing the PluginRegistrationInterface must exist.
      * A plugin with a type that TYPO3 does not support is skipped and an
      * error is logged, as PluginConfigurationService does not configure it.
+     * If the FlexForm of a plugin is ignored (see
+     * PluginRegistrar::ignoresFlexForm()), a warning is logged.
      */
     public function registerPlugins(): void
     {
@@ -61,6 +63,12 @@ class PluginRegistrationService
                         ['plugin' => $plugin::class, 'code' => $exception->getCode()]
                     );
                     return;
+                }
+                if ($this->registrar->ignoresFlexForm($plugin)) {
+                    $this->logger?->warning(
+                        sprintf(PluginRegistrar::MESSAGE_FLEX_FORM_IGNORED, 'plugin ' . $plugin::class),
+                        ['plugin' => $plugin::class]
+                    );
                 }
                 $this->registrar->register($plugin);
             },
