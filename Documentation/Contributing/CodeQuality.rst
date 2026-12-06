@@ -122,8 +122,8 @@ development dependencies.
 
     *   - :file:`tests.yml`
         - Unit and functional tests (SQLite) for TYPO3 13.4 and 14.3 on PHP 8.3
-          and 8.4; unit test coverage (PHP 8.3) uploaded to Codecov, no
-          minimum is enforced
+          and 8.4; unit test coverage (PHP 8.3, latest TYPO3 version allowed
+          by :file:`composer.json`) uploaded to Codecov, no minimum is enforced
 
     *   - :file:`code-quality.yml`
         - PHP-CS-Fixer, PHPStan, Rector, Fractor, EditorConfig

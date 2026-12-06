@@ -45,9 +45,14 @@ has no :file:`composer.lock`, so ``composer install`` installs TYPO3 14.3; for
 TYPO3 13.4 run ``composer update -W --with typo3/cms-core:^13.4``.
 
 Optionally the tests run in the `DDEV <https://ddev.readthedocs.io/>`__
-environment of the repository (PHP 8.4). There the functional tests use the
-MariaDB service ``db`` instead of SQLite: they create and drop their own
-databases, so no manual database setup is needed.
+environment of the repository (PHP 8.4). The functional tests use SQLite there
+as well; the MariaDB service ``db`` of DDEV is not used by them.
+
+To run the functional tests against another database, set the environment
+variables ``typo3DatabaseDriver`` (for example ``mysqli`` or ``pdo_pgsql``),
+``typo3DatabaseHost``, ``typo3DatabaseName``, ``typo3DatabaseUsername`` and
+``typo3DatabasePassword``. Without ``typo3DatabaseDriver`` the other variables
+have no effect and SQLite is used.
 
 Prerequisites
 -------------
@@ -113,25 +118,17 @@ and writes an HTML report to :file:`.Build/log/coverage/html/unit/` or
 Cleanup
 -------
 
-The testing framework does not remove the instance folders it creates, nor
-the databases it creates in DDEV. Remove them when they pile up:
+The testing framework does not remove the instance folders it creates. The
+SQLite databases are stored there too. Remove them when they pile up:
 
 ..  code-block:: bash
 
     rm -rf .Build/Web/typo3temp/var/tests
 
-    # DDEV only
-    ddev mysql -uroot -proot -N -e "SHOW DATABASES LIKE 'func\_test\_ft%';" \
-      | xargs -I{} ddev mysql -uroot -proot -e "DROP DATABASE \`{}\`;"
-
 Troubleshooting
 ---------------
 
 *   **could not find driver**: the PHP extension ``pdo_sqlite`` is missing.
-*   **Access denied for user 'db'@'%'** (DDEV): the functional tests must
-    connect as ``root``. The credentials come from ``web_environment`` in
-    :file:`.ddev/config.yaml`; do not override them with the default ``db``
-    user.
 *   **No code coverage driver available**: run the coverage through the
     ``test:coverage:*`` scripts inside DDEV, where PCOV is available. Outside
     DDEV install PCOV or Xdebug and set ``XDEBUG_MODE=coverage``.
