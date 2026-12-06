@@ -32,22 +32,30 @@ use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
  * Class YamlPluginRegistrationService
  *
  * This class registers TYPO3 plugins from YAML configuration files.
+ *
+ * configurePlugins() (ext_localconf.php) and registerPlugins()
+ * (TCA/Overrides) use the same instance. The YAML files are scanned and
+ * parsed once per instance and the result is reused.
  */
 readonly class YamlPluginRegistrationService implements SingletonInterface
 {
+    private PluginConfigurationRuntimeCache $runtimeCache;
+
     public function __construct(
         private PluginConfigurationScanner $scanner,
         private PluginConfigurationParser $parser,
         private ?LoggerInterface $logger = null,
         private PluginRegistrar $registrar = new PluginRegistrar(),
-    ) {}
+    ) {
+        $this->runtimeCache = new PluginConfigurationRuntimeCache();
+    }
 
     /**
      * Configure all plugins from YAML files
      */
     public function configurePlugins(): void
     {
-        $pluginConfigurations = $this->findAndParsePluginConfigurations();
+        $pluginConfigurations = $this->getPluginConfigurations();
 
         foreach ($pluginConfigurations as $config) {
             ExtensionUtility::configurePlugin(
@@ -65,13 +73,23 @@ readonly class YamlPluginRegistrationService implements SingletonInterface
      */
     public function registerPlugins(): void
     {
-        $pluginConfigurations = $this->findAndParsePluginConfigurations();
+        $pluginConfigurations = $this->getPluginConfigurations();
 
         foreach ($pluginConfigurations as $config) {
             if ($config instanceof PluginRegistrationInterface) {
                 $this->registrar->register($config);
             }
         }
+    }
+
+    /**
+     * Plugin configurations from YAML files, found and parsed only once
+     *
+     * @return PluginConfigurationInterface[]|PluginRegistrationInterface[]
+     */
+    private function getPluginConfigurations(): array
+    {
+        return $this->runtimeCache->remember($this->findAndParsePluginConfigurations(...));
     }
 
     /**
