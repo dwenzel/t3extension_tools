@@ -31,6 +31,7 @@
   },
   "autoload-dev": {
     "psr-4": {
+      "DWenzel\\T3extensionTools\\TestExamples\\": "Tests/Functional/Fixtures/Extensions/test_examples/Classes/",
       "DWenzel\\T3extensionTools\\TestPlugins\\": "Tests/Functional/Fixtures/Extensions/test_plugins/Classes/",
       "DWenzel\\T3extensionTools\\Tests\\": "Tests/"
     }

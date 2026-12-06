@@ -15,7 +15,8 @@ The extension registers these console commands:
 
     *   - ``t3extension-tools:example``
         - Example command showing usage patterns: executes the example SQL
-          file
+          file. Deprecated since 7.1, will be removed in 8.0, see
+          :ref:`upgrade-7-1-example-command`.
         - No
 
     *   - ``t3extension-tools:delete-logs``

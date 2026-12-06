@@ -7,7 +7,8 @@ Upgrade from 7.0 to 7.1
 Version 7.1 contains no breaking changes. It deprecates one of the two trait
 sets for upgrade wizards and moves the remaining traits from
 ``DWenzel\T3extensionTools\Update\`` to
-``DWenzel\T3extensionTools\Traits\Upgrade\``.
+``DWenzel\T3extensionTools\Traits\Upgrade\``. It also deprecates the
+example command and the example upgrade wizard.
 
 ..  _upgrade-7-1-upgrade-wizard-traits:
 
@@ -157,6 +158,46 @@ trait is only needed if a wizard has to mark itself as done in other cases.
 TYPO3 offers no public API for this: ``UpgradeWizardsService`` is internal and
 has moved from EXT:install (TYPO3 13) to EXT:core (TYPO3 14).
 
+..  _upgrade-7-1-examples:
+
+Deprecated: example command and example upgrade wizard
+======================================================
+
+The example classes in ``DWenzel\T3extensionTools\Command\`` are deprecated
+and will be removed in 8.0. They keep working in 7.x.
+
+..  list-table::
+    :header-rows: 1
+
+    *   - Deprecated
+        - Replacement
+
+    *   - ``ExampleCommand`` (console command ``t3extension-tools:example``)
+        - A command of your own that uses ``ExecuteSqlTrait`` and the other
+          command traits, see :ref:`Interfaces and traits
+          <developer-command-system>`
+
+    *   - ``ExampleUpgradeWizard``
+        - An upgrade wizard of your own that uses ``UpgradeWizardTrait``, see
+          the example in :ref:`upgrade-7-1-describable-trait`
+
+..  _upgrade-7-1-example-command:
+
+``ExampleCommand``
+------------------
+
+The command ``t3extension-tools:example`` executes
+:file:`EXT:t3extension_tools/Resources/Private/SQL/example.sql`, which
+contains a comment only. When it runs, it prints a deprecation notice and
+triggers ``E_USER_DEPRECATED``, so TYPO3 writes an entry to the deprecation
+log, if that log is enabled. The notice is written to standard error, so the
+standard output of the command is unchanged. Like the other messages of the
+command, it is not shown with ``--quiet``. Its exit codes are unchanged.
+
+Remove calls of the command from scripts (it is not schedulable, so no
+scheduler task uses it). A class that extends ``ExampleCommand`` has to
+extend ``Command`` and use the traits itself, as ``ExampleCommand`` does.
+
 ..  _upgrade-7-1-example-upgrade-wizard:
 
 ``ExampleUpgradeWizard``
@@ -165,5 +206,5 @@ has moved from EXT:install (TYPO3 13) to EXT:core (TYPO3 14).
 ``DWenzel\T3extensionTools\Command\ExampleUpgradeWizard`` uses
 ``UpgradeWizardTrait``. It is an example only and is not registered as an
 upgrade wizard, so it does not appear in installations that use this
-extension. Its docblock shows the ``#[UpgradeWizard]`` attribute that a real
-wizard needs.
+extension. It does not trigger ``E_USER_DEPRECATED``. Its docblock shows the
+``#[UpgradeWizard]`` attribute that a real wizard needs.

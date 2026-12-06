@@ -13,6 +13,8 @@ use DWenzel\T3extensionTools\Traits\Command\ExecuteSqlTrait;
 use DWenzel\T3extensionTools\Traits\Command\InitializeTrait;
 use DWenzel\T3extensionTools\Traits\Command\OptionAwareTrait;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 
 /***************************************************************
  *  Copyright notice
@@ -30,13 +32,27 @@ use Symfony\Component\Console\Command\Command;
  * GNU General Public License for more details.
  * This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
+
+/**
+ * Example command: executes the SQL file SQL_FILE_PATH, which contains a
+ * comment only.
+ *
+ * Running the command prints a deprecation notice to stderr and triggers
+ * E_USER_DEPRECATED.
+ *
+ * @deprecated since 7.1, will be removed in 8.0. Use
+ * \DWenzel\T3extensionTools\Traits\Command\ExecuteSqlTrait and the other
+ * command traits in a command of your own.
+ */
 class ExampleCommand extends Command implements ArgumentAwareInterface, OptionAwareInterface
 {
     use ArgumentAwareTrait;
     use ConfigureTrait;
     use InitializeTrait;
     use OptionAwareTrait;
-    use ExecuteSqlTrait;
+    use ExecuteSqlTrait {
+        execute as executeSql;
+    }
 
     public const string DEFAULT_NAME = 't3extension-tools:example';
     public const string SQL_FILE_PATH = 'EXT:t3extension_tools/Resources/Private/SQL/example.sql';
@@ -73,4 +89,15 @@ class ExampleCommand extends Command implements ArgumentAwareInterface, OptionAw
      * @var array|string[]
      */
     protected static array $argumentsToConfigure = self::ARGUMENTS;
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $message = self::class . ' (' . self::DEFAULT_NAME . ')'
+            . ' is deprecated since t3extension_tools 7.1 and will be removed in 8.0.'
+            . ' Use ' . ExecuteSqlTrait::class . ' in a command of your own instead.';
+        trigger_error($message, E_USER_DEPRECATED);
+        $this->io->getErrorStyle()->warning($message);
+
+        return $this->executeSql($input, $output);
+    }
 }

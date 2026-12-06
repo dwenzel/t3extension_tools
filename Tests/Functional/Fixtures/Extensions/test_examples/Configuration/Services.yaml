@@ -1,0 +1,15 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  DWenzel\T3extensionTools\TestExamples\:
+    resource: '../Classes/*'
+
+  DWenzel\T3extensionTools\TestExamples\Command\ExecuteSqlCommand:
+    tags:
+      - name: 'console.command'
+        command: 'test-examples:execute-sql'
+        description: 'Execute the SQL file of the fixture extension'
+        schedulable: false

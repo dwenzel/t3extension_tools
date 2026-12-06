@@ -12,12 +12,12 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Tests\Functional\Fixtures\Command;
 
-use DWenzel\T3extensionTools\Command\ExampleCommand;
+use DWenzel\T3extensionTools\TestExamples\Command\ExecuteSqlCommand;
 
 /**
- * ExampleCommand with a configurable SQL file.
+ * Fixture command with a configurable SQL file.
  */
-final class SqlFileCommand extends ExampleCommand
+final class SqlFileCommand extends ExecuteSqlCommand
 {
     public function __construct(private readonly string $sqlFilePath)
     {
