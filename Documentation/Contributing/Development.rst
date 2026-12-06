@@ -39,10 +39,11 @@ Running the Tests
 
 Unit and functional tests run with a local PHP, DDEV is not needed. The
 functional tests use SQLite (``pdo_sqlite``, set as default in
-:file:`Tests/Build/FunctionalTests.xml`), as in the ``Tests`` workflow. The
-test scripts target the TYPO3 version installed by Composer. The repository
-has no :file:`composer.lock`, so ``composer install`` installs TYPO3 14.3; for
-TYPO3 13.4 run ``composer update -W --with typo3/cms-core:^13.4``.
+:file:`Tests/Build/FunctionalTests.xml`), as most jobs of the ``Tests``
+workflow; the job ``functional-tests-mariadb`` runs them against MariaDB
+10.11. The test scripts target the TYPO3 version installed by Composer. The
+repository has no :file:`composer.lock`, so ``composer install`` installs
+TYPO3 14.3; for TYPO3 13.4 run ``composer update -W --with typo3/cms-core:^13.4``.
 
 Optionally the tests run in the `DDEV <https://ddev.readthedocs.io/>`__
 environment of the repository (PHP 8.4). The functional tests use SQLite there
@@ -52,7 +53,10 @@ To run the functional tests against another database, set the environment
 variables ``typo3DatabaseDriver`` (for example ``mysqli`` or ``pdo_pgsql``),
 ``typo3DatabaseHost``, ``typo3DatabaseName``, ``typo3DatabaseUsername`` and
 ``typo3DatabasePassword``. Without ``typo3DatabaseDriver`` the other variables
-have no effect and SQLite is used.
+have no effect and SQLite is used. The job ``functional-tests-mariadb`` sets
+these variables and ``typo3DatabasePort`` in
+:file:`.github/workflows/tests.yml`. Tests that need MySQL or MariaDB are
+skipped on SQLite.
 
 Prerequisites
 -------------
