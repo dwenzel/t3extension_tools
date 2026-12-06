@@ -3,7 +3,7 @@
 .idea/
 
 # Documentation
-Documentation/_build/
+/Documentation-GENERATED-temp/
 
 # Composer
 /vendor/

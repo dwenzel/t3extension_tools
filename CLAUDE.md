@@ -109,6 +109,7 @@ This extension is designed to be used as a dependency in other TYPO3 extensions:
 
 ## Contributing
 - See `CONTRIBUTING.md` for branching model, commit tags and release steps
+- Documentation: reStructuredText in `Documentation/`, rendered on docs.typo3.org; CI workflow `documentation.yml` renders it with `--minimal-test`
 - Branches: `main` (default), `support/{major}.x` for older major versions, `feature/{issue}-{name}` for all work
 - Pull requests target `main` (or a support branch); there are no `master` or `develop` branches
 - Commit tags: `[FEATURE]` `[TASK]` `[BUGFIX]` `[DOC]` `[CI]` `[SECURITY]` `[RELEASE]`, `[!!!]` prefix for breaking changes

@@ -119,7 +119,7 @@ The extension includes comprehensive code quality tools:
 
 ### Testing
 
-Tests run in DDEV (see [Running the Tests](docs/Development.md#running-the-tests)):
+Tests run in DDEV (see [Running the Tests](Documentation/Contributing/Development.rst#running-the-tests)):
 
 ```bash
 ddev start
@@ -156,9 +156,13 @@ composer sca:php
 
 ## Documentation
 
-* [Interfaces and Traits](docs/Interfaces.md) - Complete interface documentation
-* [Upgrade from 6.x to 7.x](docs/UpgradeTo7.md) - no typo3-console, `ExecuteSqlTrait` uses Doctrine DBAL
-* [Upgrade from 5.x to 6.x](docs/UpgradeTo6.md) - typo3-console 9 only
+The documentation is in [Documentation/](Documentation/Index.rst) and is
+rendered on docs.typo3.org.
+
+* [Plugin configuration](Documentation/Configuration/Index.rst) - YAML files and PHP classes
+* [Interfaces and Traits](Documentation/Developer/Index.rst) - Complete interface documentation
+* [Upgrade from 6.x to 7.x](Documentation/Upgrade/UpgradeTo7.rst) - no typo3-console, `ExecuteSqlTrait` uses Doctrine DBAL
+* [Upgrade from 5.x to 6.x](Documentation/Upgrade/UpgradeTo6.rst) - typo3-console 9 only
 * [Contributing](CONTRIBUTING.md) - branching model, workflow and releases
 * [CLAUDE.md](CLAUDE.md) - AI assistant development guide
 
