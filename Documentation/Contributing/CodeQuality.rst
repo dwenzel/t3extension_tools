@@ -93,12 +93,13 @@ EditorConfig
 
 Coverage threshold
     The line coverage of :file:`Classes/`, unit and functional tests
-    combined, must be at least 90 %. A line counts as covered if one of the
+    combined, must be at least 95 %. A line counts as covered if one of the
     two suites covers it. ``composer test:coverage:check`` writes a Clover
     report per suite to :file:`.Build/log/coverage/`, and
     :file:`Tests/Build/check-coverage.php` merges them, lists the files below
-    the threshold and fails below it. The threshold is the first argument of
-    the script in the Composer script ``test:coverage:check``.
+    the threshold and fails below it. The threshold is defined only as the
+    first argument of the script in the Composer script
+    ``test:coverage:check``; change it there and on this page.
 
     CI measures with the latest TYPO3 version allowed by
     :file:`composer.json`. Code that runs only on another TYPO3 version
@@ -143,9 +144,8 @@ development dependencies.
           and 8.4; functional tests on MariaDB 10.11 (service container) for
           TYPO3 13.4 and 14.3 on PHP 8.4; combined unit and functional test
           coverage (PHP 8.3, SQLite, latest TYPO3 version allowed by
-          :file:`composer.json`) with a minimum of 90 % line coverage
-          (see :ref:`Coverage threshold <code-quality-coverage>`), uploaded
-          to Codecov
+          :file:`composer.json`) with a minimum line coverage
+          (see :ref:`Coverage threshold <code-quality-coverage>`)
 
     *   - :file:`code-quality.yml`
         - PHP-CS-Fixer, PHPStan, Rector, Fractor, EditorConfig
