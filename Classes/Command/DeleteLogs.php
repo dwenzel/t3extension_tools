@@ -162,7 +162,8 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
      */
     protected function determineAbsoluteDirectoryPath(InputInterface $input): ?string
     {
-        $argument = (string)$input->getArgument(DirectoryArgument::NAME);
+        // normalised like PathUtility::getCanonicalPath() does
+        $argument = trim(str_replace('\\', '/', (string)$input->getArgument(DirectoryArgument::NAME)));
         $directory = PathUtility::getCanonicalPath($argument);
 
         if (PathUtility::isAbsolutePath($directory)) {
@@ -188,7 +189,7 @@ class DeleteLogs extends Command implements ArgumentAwareInterface
      * for `./var/log/../x`, or null if the path does not start with `var`.
      * Empty and `.` segments are ignored.
      */
-    protected function getPathInVarDirectory(string $path): ?string
+    private function getPathInVarDirectory(string $path): ?string
     {
         $segments = array_values(array_filter(
             explode('/', $path),

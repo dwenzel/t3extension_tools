@@ -200,7 +200,8 @@ class DeleteLogsCommandTest extends FunctionalTestCase
             'other directory below var' => ['var/delete-logs-test', 'delete-logs-test'],
             'var itself' => ['var', ''],
             'var with trailing slash' => ['var/', ''],
-            'var/../var/log' => ['var/../var/log', 'log'],
+            'var/../var/log (var path ends with var)' => ['var/../var/log', 'log'],
+            'var/log with backslash' => ['var\\log', 'log'],
             'var/log with leading ./' => ['./var/log', 'log'],
         ];
     }
@@ -260,6 +261,8 @@ class DeleteLogsCommandTest extends FunctionalTestCase
             'var/./..' => ['var/./..', ''],
             'var/log/../..' => ['var/log/../..', ''],
             './var/..' => ['./var/..', ''],
+            'var\\.. with backslash' => ['var\\..', ''],
+            'var/.. with leading space' => [' var/..', ''],
             'var/../ directory below public path' => ['var/../' . self::LOG_DIRECTORY, self::LOG_DIRECTORY],
         ];
     }
