@@ -91,7 +91,7 @@ jobs:
         run: composer test:functional
 
   coverage:
-    name: "Test Coverage with TYPO3 ^13.4 and PHP 8.3"
+    name: "Test Coverage with latest TYPO3 and PHP 8.3"
     runs-on: ubuntu-latest
 
     steps:
