@@ -57,15 +57,26 @@ class YamlPluginRegistrationServiceTest extends TestCase
     #[Test]
     public function registerPluginsRegistersPluginsParsedForConfigurePlugins(): void
     {
-        $plugin = $this->parsePlugin();
-        self::assertInstanceOf(PluginRegistrationInterface::class, $plugin);
+        $parsedPlugins = [];
+        $parser = self::createStub(PluginConfigurationParser::class);
+        $parser->method('parseFile')->willReturnCallback(
+            function () use (&$parsedPlugins): object {
+                return $parsedPlugins[] = $this->parsePlugin();
+            }
+        );
+        $registeredPlugins = [];
         $registrar = $this->createMock(PluginRegistrar::class);
         $registrar->expects($this->once())
             ->method('register')
-            ->with(self::identicalTo($plugin));
+            ->willReturnCallback(
+                static function (PluginRegistrationInterface $plugin) use (&$registeredPlugins): string {
+                    $registeredPlugins[] = $plugin;
+                    return 'testplugins_yamllist';
+                }
+            );
         $subject = new YamlPluginRegistrationService(
             $this->createScannerStub([self::EXTENSION_KEY => [self::FILE_NAME]]),
-            $this->createParserStub($plugin),
+            $parser,
             null,
             $registrar,
         );
@@ -77,6 +88,8 @@ class YamlPluginRegistrationServiceTest extends TestCase
             'YamlList',
             $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['extbase']['extensions']['TestPlugins']['plugins']
         );
+        self::assertCount(1, $registeredPlugins);
+        self::assertSame($parsedPlugins[0], $registeredPlugins[0]);
     }
 
     #[Test]
@@ -145,13 +158,5 @@ class YamlPluginRegistrationServiceTest extends TestCase
         $scanner->method('getPluginConfigurationPath')->willReturn(self::FILE_PATH);
 
         return $scanner;
-    }
-
-    protected function createParserStub(object $plugin): PluginConfigurationParser
-    {
-        $parser = self::createStub(PluginConfigurationParser::class);
-        $parser->method('parseFile')->willReturn($plugin);
-
-        return $parser;
     }
 }
