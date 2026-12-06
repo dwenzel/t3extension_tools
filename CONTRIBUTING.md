@@ -5,9 +5,7 @@ repository is organised and how changes get from an idea into a release.
 
 ## Branching model
 
-The repository follows a trunk-based model, like
-[CPS-IT/import-export-core](https://github.com/CPS-IT/import-export-core) and
-[dwenzel/t3import_export](https://github.com/dwenzel/t3import_export).
+The repository follows a trunk-based model.
 
 ### main
 
