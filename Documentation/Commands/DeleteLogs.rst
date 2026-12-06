@@ -122,6 +122,10 @@ Exit codes
           valid regular expression, or the age is not a whole number of ``0``
           or more. Nothing is deleted.
 
+Errors of the console itself also end with exit code ``1``, e.g. an unknown
+option or too many arguments. A negative age like ``-1`` is read as an option
+and fails this way.
+
 ..  _commands-delete-logs-examples:
 
 Examples
@@ -134,7 +138,8 @@ for more than 90 days:
 
     vendor/bin/typo3 t3extension-tools:delete-logs 90 var/log '/\.log$/'
 
-Delete the TYPO3 deprecation logs older than 30 days:
+Delete the TYPO3 deprecation log if it was not written to for more than 30
+days:
 
 ..  code-block:: bash
 
@@ -162,14 +167,29 @@ Scheduler
 =========
 
 The command is registered with ``schedulable: true``. With the system
-extension ``scheduler`` installed it can be run regularly:
+extension ``scheduler`` installed it can be run regularly. The steps differ
+between the TYPO3 versions.
+
+TYPO3 13.4:
 
 #.  Create a new task in the :guilabel:`Scheduler` module and choose the task
     type :guilabel:`Execute console commands`.
-#.  Select ``t3extension-tools:delete-logs`` as command.
-#.  Fill in the fields for ``age``, ``directory`` and ``pattern``. The pattern
-    must not be empty; enter it without quotes, e.g. ``/\.log$/``.
-#.  Set the frequency, e.g. once a day.
+#.  Select ``t3extension-tools:delete-logs`` as command, set the frequency,
+    e.g. once a day, and save the task.
+#.  Open the task again. The fields for ``age``, ``directory`` and ``pattern``
+    are shown only now. Fill them in and save.
+
+TYPO3 14.3:
+
+#.  Create a new task in the :guilabel:`Scheduler` module and choose the task
+    type ``t3extension-tools:delete-logs`` in the group ``t3extension-tools``.
+    Each schedulable command is a task type of its own.
+#.  Fill in the fields for ``age``, ``directory`` and ``pattern``.
+#.  Set the frequency on the :guilabel:`Timing` tab, e.g. once a day, and save.
+
+In both versions the fields are filled with the defaults. The pattern must not
+be empty; enter it without quotes, e.g. ``/\.log$/``. With an empty pattern
+the task fails on every run.
 
 The scheduler needs a cron job that runs ``vendor/bin/typo3 scheduler:run``.
 Alternatively, call the command itself from a cron job, as in the
