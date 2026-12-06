@@ -35,8 +35,8 @@ class GreetCommand extends Command implements ArgumentAwareInterface, OptionAwar
     use ConfigureTrait;
     use OptionAwareTrait;
 
-    public const MESSAGE_DESCRIPTION_COMMAND = 'Greets someone';
-    public const MESSAGE_HELP_COMMAND = 'Prints a greeting for the given name';
+    public const string MESSAGE_DESCRIPTION_COMMAND = 'Greets someone';
+    public const string MESSAGE_HELP_COMMAND = 'Prints a greeting for the given name';
 
     /**
      * @var string[]

@@ -31,14 +31,14 @@ class ExecuteSqlCommand extends Command implements OptionAwareInterface
     use ExecuteSqlTrait;
     use OptionAwareTrait;
 
-    public const SQL_FILE_PATH = 'EXT:test_examples/Resources/Private/SQL/example.sql';
-    public const OPTION_CONNECTION = ConnectionOption::NAME;
-    public const MESSAGE_DESCRIPTION_COMMAND = 'Executes an SQL file';
-    public const MESSAGE_HELP_COMMAND = 'Executes the SQL file of the fixture extension';
-    public const MESSAGE_STARTING = 'Executing the SQL file...';
-    public const MESSAGE_SUCCESS = 'The SQL file was executed.';
-    public const ERROR_MISSING_CONNECTION = 'No database connection with this name found.';
-    public const ERROR_SQL_EXECUTION_FAILED = 'Execution of SQL statement failed';
+    public const string SQL_FILE_PATH = 'EXT:test_examples/Resources/Private/SQL/example.sql';
+    public const string OPTION_CONNECTION = ConnectionOption::NAME;
+    public const string MESSAGE_DESCRIPTION_COMMAND = 'Executes an SQL file';
+    public const string MESSAGE_HELP_COMMAND = 'Executes the SQL file of the fixture extension';
+    public const string MESSAGE_STARTING = 'Executing the SQL file...';
+    public const string MESSAGE_SUCCESS = 'The SQL file was executed.';
+    public const string ERROR_MISSING_CONNECTION = 'No database connection with this name found.';
+    public const string ERROR_SQL_EXECUTION_FAILED = 'Execution of SQL statement failed';
 
     /**
      * @var string[]

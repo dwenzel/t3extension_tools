@@ -130,8 +130,8 @@ Format of the SQL file
 ----------------------
 
 The trait splits the file into statements itself. The supported SQL is
-described in :ref:`developer-execute-sql-format`. Compared with the ``mysql``
-client:
+described in :ref:`developer-execute-sql-format`. Main differences from the
+``mysql`` client:
 
 *   Client commands of the ``mysql`` CLI (``DELIMITER``, ``SOURCE``, ``\G``,
     ...) are not supported, so stored procedures or triggers with custom

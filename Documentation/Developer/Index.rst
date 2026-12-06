@@ -17,7 +17,8 @@ functional and unit tests use. The test ``DocumentationExamplesTest`` checks
 that each example is an unchanged part of its fixture file. The fixtures use
 the namespace ``DWenzel\T3extensionTools\TestExamples\`` or
 ``DWenzel\T3extensionTools\TestPlugins\``; use the namespace of your
-extension instead.
+extension instead. The PHP examples omit ``<?php``, the ``strict_types``
+declaration and the license header of the fixture files.
 
 ..  card-grid::
     :columns: 1

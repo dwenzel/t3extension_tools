@@ -86,14 +86,14 @@ the output in ``initialize()``. It also defines the constructor
         use ExecuteSqlTrait;
         use OptionAwareTrait;
 
-        public const SQL_FILE_PATH = 'EXT:test_examples/Resources/Private/SQL/example.sql';
-        public const OPTION_CONNECTION = ConnectionOption::NAME;
-        public const MESSAGE_DESCRIPTION_COMMAND = 'Executes an SQL file';
-        public const MESSAGE_HELP_COMMAND = 'Executes the SQL file of the fixture extension';
-        public const MESSAGE_STARTING = 'Executing the SQL file...';
-        public const MESSAGE_SUCCESS = 'The SQL file was executed.';
-        public const ERROR_MISSING_CONNECTION = 'No database connection with this name found.';
-        public const ERROR_SQL_EXECUTION_FAILED = 'Execution of SQL statement failed';
+        public const string SQL_FILE_PATH = 'EXT:test_examples/Resources/Private/SQL/example.sql';
+        public const string OPTION_CONNECTION = ConnectionOption::NAME;
+        public const string MESSAGE_DESCRIPTION_COMMAND = 'Executes an SQL file';
+        public const string MESSAGE_HELP_COMMAND = 'Executes the SQL file of the fixture extension';
+        public const string MESSAGE_STARTING = 'Executing the SQL file...';
+        public const string MESSAGE_SUCCESS = 'The SQL file was executed.';
+        public const string ERROR_MISSING_CONNECTION = 'No database connection with this name found.';
+        public const string ERROR_SQL_EXECUTION_FAILED = 'Execution of SQL statement failed';
 
         /**
          * @var string[]
@@ -146,8 +146,11 @@ Execution and exit codes
 #.  Otherwise it prints ``MESSAGE_SUCCESS`` and returns ``0``.
 
 The exit codes are the values returned by the command, e.g. by
-``Command::run()``. A process exit status is limited to 0-255, so a shell
-sees them modulo 256: ``252``, ``210`` and ``6``.
+``Command::run()``. A process exit status is limited to 0-255: the TYPO3
+command line (``vendor/bin/typo3``) and Symfony's ``Application`` with
+auto exit return ``255`` for any larger value, so a shell sees ``255`` for
+all three errors. Tell them apart by the error message, or call
+``Command::run()`` in PHP to get the full value.
 
 ..  _developer-execute-sql-format:
 
