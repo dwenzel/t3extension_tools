@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Tests\Functional\Command;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use DWenzel\T3extensionTools\Command\Argument\ExampleArgument;
 use DWenzel\T3extensionTools\Command\Option\ExampleOption;
 use DWenzel\T3extensionTools\TestExamples\Command\ExecuteSqlCommand;
@@ -169,6 +170,32 @@ class ExecuteSqlCommandTest extends FunctionalTestCase
                 1 => "semicolon at end of line;\ninside a string",
                 2 => 'it\'s -- no comment',
                 3 => '/* no comment */',
+            ],
+            $this->selectTitles()
+        );
+    }
+
+    #[Test]
+    public function mysqlFixtureWithBackslashEscapesHashCommentsAndExecutableCommentsIsExecuted(): void
+    {
+        $platform = GeneralUtility::makeInstance(ConnectionPool::class)
+            ->getConnectionByName('Default')
+            ->getDatabasePlatform();
+        if (!$platform instanceof AbstractMySQLPlatform) {
+            self::markTestSkipped('Requires a MySQL or MariaDB connection.');
+        }
+
+        $exitCode = (new SqlFileCommand(self::FIXTURE_PATH . 'statements-mysql.sql'))
+            ->run(new ArrayInput([]), $this->createConsoleOutput());
+
+        self::assertSame(0, $exitCode);
+        self::assertSame(
+            [
+                1 => 'it\'s; escaped with a backslash',
+                2 => 'ends with a backslash\\',
+                3 => '# no comment',
+                6 => 'minus minus; no comment',
+                7 => 'executable; comment',
             ],
             $this->selectTitles()
         );

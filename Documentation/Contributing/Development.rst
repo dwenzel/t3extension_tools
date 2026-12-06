@@ -39,25 +39,58 @@ Running the Tests
 
 Unit and functional tests run with a local PHP, DDEV is not needed. The
 functional tests use SQLite (``pdo_sqlite``, set as default in
-:file:`Tests/Build/FunctionalTests.xml`), as in the ``Tests`` workflow. The
-test scripts target the TYPO3 version installed by Composer. The repository
-has no :file:`composer.lock`, so ``composer install`` installs TYPO3 14.3; for
-TYPO3 13.4 run ``composer update -W --with typo3/cms-core:^13.4``.
+:file:`Tests/Build/FunctionalTests.xml`), as most jobs of the ``Tests``
+workflow; the job ``functional-tests-mariadb`` runs them against MariaDB
+10.11. The test scripts target the TYPO3 version installed by Composer. The
+repository has no :file:`composer.lock`, so ``composer install`` installs
+TYPO3 14.3; for TYPO3 13.4 run
+``composer update -W --with typo3/cms-core:^13.4``.
 
 Optionally the tests run in the `DDEV <https://ddev.readthedocs.io/>`__
 environment of the repository (PHP 8.4). The functional tests use SQLite there
-as well; the MariaDB service ``db`` of DDEV is not used by them.
+as well, unless ``typo3DatabaseDriver`` is set (see below); then they use the
+MariaDB service ``db`` of DDEV.
 
 To run the functional tests against another database, set the environment
 variables ``typo3DatabaseDriver`` (for example ``mysqli`` or ``pdo_pgsql``),
-``typo3DatabaseHost``, ``typo3DatabaseName``, ``typo3DatabaseUsername`` and
-``typo3DatabasePassword``. Without ``typo3DatabaseDriver`` the other variables
-have no effect and SQLite is used.
+``typo3DatabaseHost``, ``typo3DatabasePort``, ``typo3DatabaseName``,
+``typo3DatabaseUsername`` and ``typo3DatabasePassword``. Without
+``typo3DatabaseDriver`` the other variables have no effect and SQLite is used.
+The job ``functional-tests-mariadb`` sets these variables in
+:file:`.github/workflows/tests.yml`. Tests that need MySQL or MariaDB are
+skipped on other databases.
+
+Against MariaDB in a Docker container:
+
+..  code-block:: bash
+
+    docker run -d --rm --name t3et-mariadb \
+        -e MARIADB_ROOT_PASSWORD=root -p 3306:3306 mariadb:10.11
+
+    typo3DatabaseDriver=mysqli \
+    typo3DatabaseHost=127.0.0.1 typo3DatabasePort=3306 \
+    typo3DatabaseName=func_test \
+    typo3DatabaseUsername=root typo3DatabasePassword=root \
+        composer test:functional
+
+    docker stop t3et-mariadb
+
+The testing framework creates a database for each test case, so the user
+needs the privilege to create databases. Wait until the container accepts
+connections before the tests start.
+
+In DDEV the other variables are set in :file:`.ddev/config.yaml` (host ``db``,
+user ``root``, password ``root``), only the driver is needed:
+
+..  code-block:: bash
+
+    ddev exec typo3DatabaseDriver=mysqli composer test:functional
 
 Prerequisites
 -------------
 
-*   PHP 8.3 or 8.4 with the extension ``pdo_sqlite``, and Composer
+*   PHP 8.3 or 8.4 with the extension ``pdo_sqlite``, and Composer; runs
+    against MariaDB need the extension ``mysqli`` as well
 *   or DDEV and Docker (PHP and Composer run inside the container)
 
 With DDEV install the dependencies inside the container:
