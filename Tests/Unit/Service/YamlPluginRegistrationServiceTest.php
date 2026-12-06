@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Tests\Unit\Service;
 
+use DWenzel\T3extensionTools\Configuration\PluginConfigurationInterface;
 use DWenzel\T3extensionTools\Configuration\PluginRegistrationInterface;
 use DWenzel\T3extensionTools\Service\PluginConfigurationParser;
 use DWenzel\T3extensionTools\Service\PluginConfigurationScanner;
@@ -221,6 +222,64 @@ class YamlPluginRegistrationServiceTest extends TestCase
         };
 
         $subject->registerPlugins();
+    }
+
+    /**
+     * Subclasses may return configurations without registration data from
+     * findAndParsePluginConfigurations(). They are configured, not registered.
+     */
+    #[Test]
+    public function registerPluginsSkipsConfigurationWithoutRegistrationData(): void
+    {
+        $registrar = $this->createMock(PluginRegistrar::class);
+        $registrar->expects($this->never())->method('ignoresFlexForm');
+        $registrar->expects($this->never())->method('register');
+        $subject = new readonly class (
+            self::createStub(PluginConfigurationScanner::class),
+            self::createStub(PluginConfigurationParser::class),
+            null,
+            $registrar,
+        ) extends YamlPluginRegistrationService {
+            protected function findAndParsePluginConfigurations(): array
+            {
+                return [
+                    new class implements PluginConfigurationInterface {
+                        public function getPluginName(): string
+                        {
+                            return 'ConfigurationOnly';
+                        }
+
+                        public function getPluginType(): string
+                        {
+                            return 'CType';
+                        }
+
+                        public function getControllerActions(): array
+                        {
+                            return ['Vendor\\TestPlugins\\Controller\\ListController' => 'list'];
+                        }
+
+                        public function getNonCacheableControllerActions(): array
+                        {
+                            return [];
+                        }
+
+                        public function getExtensionName(): string
+                        {
+                            return 'TestPlugins';
+                        }
+                    },
+                ];
+            }
+        };
+
+        $subject->configurePlugins();
+        $subject->registerPlugins();
+
+        self::assertArrayHasKey(
+            'ConfigurationOnly',
+            $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['extbase']['extensions']['TestPlugins']['plugins']
+        );
     }
 
     #[Test]
