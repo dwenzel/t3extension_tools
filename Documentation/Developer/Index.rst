@@ -204,7 +204,8 @@ Namespace: ``DWenzel\T3extensionTools\Update\``
         - Migration tasks
 
     *   - `DescribableTrait`_
-        - Descriptive update tasks
+        - Descriptive update tasks (deprecated since 7.1, use
+          `UpgradeWizardTrait`_, see :ref:`upgrade-7-1-describable-trait`)
         - Update wizards
 
     *   - `MarkingDoneTrait`_
@@ -294,9 +295,11 @@ Upgrade Wizard
 
     <?php
     use DWenzel\T3extensionTools\Traits\Upgrade\UpgradeWizardTrait;
+    use TYPO3\CMS\Install\Attribute\UpgradeWizard;
     use TYPO3\CMS\Install\Updates\DatabaseUpdatedPrerequisite;
     use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
 
+    #[UpgradeWizard('myExtension_myUpgradeWizard')]
     class MyUpgradeWizard implements UpgradeWizardInterface
     {
         use UpgradeWizardTrait;
@@ -317,6 +320,9 @@ Upgrade Wizard
             return false;
         }
     }
+
+The ``#[UpgradeWizard]`` attribute registers the wizard if the class is
+autoconfigured in :file:`Configuration/Services.yaml`.
 
 ..  _developer-guidelines:
 
