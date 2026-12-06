@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace DWenzel\T3extensionTools\Command\Option;
 
+use DWenzel\T3extensionTools\Command\OptionAwareInterface;
 use DWenzel\T3extensionTools\Traits\Command\ConfigureTrait;
+use DWenzel\T3extensionTools\Traits\Command\Option\InputOptionTrait;
 
 /***************************************************************
  *  Copyright notice
@@ -26,9 +28,9 @@ use DWenzel\T3extensionTools\Traits\Command\ConfigureTrait;
 /**
  * Interface InputOptionInterface
  *
- * Describes command options for registration.
- * @see ExampleOption for usage
- * @see ConfigureTrait::configure() for implementation
+ * Describes a command option. ConfigureTrait::configure() adds the options
+ * of a command implementing OptionAwareInterface.
+ * @see InputOptionTrait for implementation
  */
 interface InputOptionInterface
 {
