@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use TYPO3\CMS\Core\Console\CommandRegistry;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Utility\PathUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -374,6 +375,18 @@ class DeleteLogsCommandTest extends FunctionalTestCase
 
         self::assertSame(Command::SUCCESS, $exitCode, $tester->getDisplay());
         self::assertFalse($fileExists, 'File in the lockRootPath directory was not deleted');
+    }
+
+    /**
+     * The scheduler of TYPO3 14 lists the description of the `console.command` tag.
+     */
+    #[Test]
+    public function commandIsRegisteredAsSchedulableWithDescription(): void
+    {
+        $configuration = $this->get(CommandRegistry::class)->filter('t3extension-tools')[DeleteLogs::DEFAULT_NAME] ?? [];
+
+        self::assertTrue($configuration['schedulable'] ?? false);
+        self::assertSame(DeleteLogs::MESSAGE_DESCRIPTION_COMMAND, $configuration['description'] ?? null);
     }
 
     #[Test]

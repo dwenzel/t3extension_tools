@@ -19,6 +19,7 @@ services:
     tags:
       - name: 'console.command'
         command: 't3extension-tools:delete-logs'
+        description: 'Deletes files in a directory that match a pattern and are older than a number of days.'
         schedulable: true
 
   DWenzel\T3extensionTools\Service\PluginConfigurationService:
