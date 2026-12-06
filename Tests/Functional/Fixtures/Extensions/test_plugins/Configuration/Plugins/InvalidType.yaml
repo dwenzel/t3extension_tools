@@ -1,0 +1,7 @@
+# invalid: plugin.type is not supported, the file must be skipped
+plugin:
+  extensionName: 'TestPlugins'
+  name: 'InvalidType'
+  type: 'unknown'
+  controllerActions:
+    DWenzel\T3extensionTools\TestPlugins\Controller\ListController: 'list'

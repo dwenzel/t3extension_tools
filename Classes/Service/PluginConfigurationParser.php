@@ -7,6 +7,7 @@ namespace DWenzel\T3extensionTools\Service;
 use DWenzel\T3extensionTools\Configuration\PluginConfigurationInterface;
 use DWenzel\T3extensionTools\Configuration\PluginRegistrationInterface;
 use Symfony\Component\Yaml\Yaml;
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 /***************************************************************
@@ -34,6 +35,15 @@ use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 class PluginConfigurationParser
 {
     /**
+     * Plugin subtype "list_type", deprecated in TYPO3 13, removed in TYPO3 14
+     */
+    protected const PLUGIN_TYPE_LIST = 'list_type';
+
+    public function __construct(
+        private readonly Typo3Version $typo3Version = new Typo3Version(),
+    ) {}
+
+    /**
      * Parse a YAML plugin configuration file and return a plugin configuration object
      *
      * @param string $filePath The path to the YAML file
@@ -50,7 +60,7 @@ class PluginConfigurationParser
         if ($content === false) {
             throw new \RuntimeException(sprintf('Plugin configuration file not readable: %s', $filePath), 1765032002);
         }
-        return $this->parseYaml($content);
+        return $this->createConfiguration($content, $filePath);
     }
 
     /**
@@ -62,9 +72,19 @@ class PluginConfigurationParser
      */
     public function parseYaml(string $yamlContent): object
     {
+        return $this->createConfiguration($yamlContent);
+    }
+
+    /**
+     * @param string $source The file the content was read from, empty for plain YAML content
+     * @throws \RuntimeException
+     */
+    private function createConfiguration(string $yamlContent, string $source = ''): object
+    {
         $config = Yaml::parse($yamlContent);
 
         $this->validate($config);
+        $this->validatePluginType($config['plugin']['type'] ?? null, $source);
 
         // Create anonymous class implementing the required interfaces
         return new class ($config) implements PluginConfigurationInterface, PluginRegistrationInterface {
@@ -203,5 +223,47 @@ class PluginConfigurationParser
                 throw new \RuntimeException(sprintf('"registration.%s" must be a string', $key), 1765032001);
             }
         }
+    }
+
+    /**
+     * TYPO3 throws an exception from ExtensionUtility::configurePlugin() for
+     * an unsupported plugin type. That would stop TYPO3 from booting, so the
+     * type is rejected here and the file is skipped like other invalid files.
+     *
+     * @throws \RuntimeException
+     */
+    private function validatePluginType(?string $type, string $source): void
+    {
+        if ($type === null) {
+            return;
+        }
+        $allowedTypes = $this->getAllowedPluginTypes();
+        if (in_array($type, $allowedTypes, true)) {
+            return;
+        }
+        throw new \RuntimeException(
+            sprintf(
+                '"plugin.type" "%s" is not supported%s. Allowed values: "%s"',
+                $type,
+                $source !== '' ? ' in ' . $source : '',
+                implode('", "', $allowedTypes)
+            ),
+            1796515201
+        );
+    }
+
+    /**
+     * "list_type" is deprecated in TYPO3 13 (TYPO3 triggers the deprecation)
+     * and not supported anymore in TYPO3 14.
+     *
+     * @return list<string>
+     */
+    protected function getAllowedPluginTypes(): array
+    {
+        if ($this->typo3Version->getMajorVersion() >= 14) {
+            return [ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT];
+        }
+
+        return [ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT, self::PLUGIN_TYPE_LIST];
     }
 }
