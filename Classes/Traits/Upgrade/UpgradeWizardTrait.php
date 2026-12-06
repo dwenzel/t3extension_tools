@@ -32,6 +32,12 @@ use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
  * - TITLE: string constant for the wizard title
  * - DESCRIPTION: string constant for the wizard description
  * - PRE_REQUISITES: array constant for prerequisite classes
+ *
+ * The identifier is not part of the interface: register the wizard with the
+ * #[UpgradeWizard('identifier')] attribute.
+ *
+ * This trait replaces the deprecated
+ * @see \DWenzel\T3extensionTools\Update\DescribableTrait
  */
 trait UpgradeWizardTrait
 {

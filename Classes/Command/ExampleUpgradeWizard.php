@@ -32,11 +32,30 @@ use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
  * This class serves as an example implementation and prevents PHPStan from
  * reporting unused traits.
  *
+ * This class is an example only and is not registered as an upgrade wizard,
+ * so it does not appear in installations that use this extension.
+ *
  * Usage in your extension:
  * 1. Copy this class to your extension
- * 2. Update the constants (TITLE, DESCRIPTION, PRE_REQUISITES)
- * 3. Implement the executeUpdate() and updateNecessary() methods
- * 4. Register the wizard in ext_localconf.php
+ * 2. Register it with the #[UpgradeWizard] attribute and a unique identifier:
+ *
+ *    use TYPO3\CMS\Install\Attribute\UpgradeWizard;
+ *
+ *    #[UpgradeWizard('myExtension_myUpgradeWizard')]
+ *    final class MyUpgradeWizard implements UpgradeWizardInterface
+ *
+ * 3. Update the constants (TITLE, DESCRIPTION, PRE_REQUISITES)
+ * 4. Implement the executeUpdate() and updateNecessary() methods
+ *
+ * The attribute registers the wizard, provided that the class is
+ * autoconfigured in Configuration/Services.yaml (as by the usual
+ * `resource: '../Classes/*'` entry). No registration in ext_localconf.php is
+ * needed. TYPO3 marks the wizard as done after executeUpdate() returned true,
+ * unless the wizard implements RepeatableInterface.
+ *
+ * The attribute and interfaces from the namespace TYPO3\CMS\Install are
+ * available in TYPO3 13 and 14. TYPO3 14 deprecates them in favour of
+ * TYPO3\CMS\Core\Attribute\UpgradeWizard and TYPO3\CMS\Core\Upgrades\*.
  */
 final class ExampleUpgradeWizard implements UpgradeWizardInterface
 {

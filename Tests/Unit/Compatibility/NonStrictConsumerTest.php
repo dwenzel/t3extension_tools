@@ -6,9 +6,12 @@ namespace DWenzel\T3extensionTools\Tests\Unit\Compatibility;
 
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntConstantArgument;
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntConstantCommand;
+use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntConstantDescribableWizard;
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntConstantOption;
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntConstantUpgradeWizard;
 use DWenzel\T3extensionTools\Tests\Unit\Fixtures\NonStrict\IntPropertyPlugin;
+use DWenzel\T3extensionTools\Traits\Upgrade\UpgradeWizardTrait;
+use DWenzel\T3extensionTools\Update\DescribableTrait;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -53,9 +56,24 @@ class NonStrictConsumerTest extends TestCase
     }
 
     #[Test]
-    public function upgradeWizardDescriptionIsConverted(): void
+    public function upgradeWizardTitleDescriptionAndPrerequisitesAreConverted(): void
     {
         $wizard = new IntConstantUpgradeWizard();
+
+        self::assertSame('1', $wizard->getTitle());
+        self::assertSame('3', $wizard->getDescription());
+        self::assertSame([], $wizard->getPrerequisites());
+    }
+
+    #[Test]
+    public function deprecatedDescribableTraitIsConvertedAndTriggersDeprecation(): void
+    {
+        $this->expectUserDeprecationMessage(
+            DescribableTrait::class . ' (used by ' . IntConstantDescribableWizard::class . ')'
+            . ' is deprecated since t3extension_tools 7.1 and will be removed in 8.0.'
+            . ' Use ' . UpgradeWizardTrait::class . ' and the #[UpgradeWizard] attribute instead.'
+        );
+        $wizard = new IntConstantDescribableWizard();
 
         self::assertSame('1', $wizard->getTitle());
         self::assertSame('2', $wizard->getIdentifier());
